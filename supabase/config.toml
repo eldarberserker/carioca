@@ -1,0 +1,20 @@
+# Configuración para la CLI de Supabase.
+# Vincular tu proyecto y aplicar migraciones (el identificador no se guarda aquí):
+#   npx supabase link --project-ref TU_PROYECTO && npx supabase db push
+project_id = "carioca"
+
+[api]
+enabled = true
+schemas = ["public"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = []
+
+# Pendiente: ingreso con Google. Las credenciales se leen del ambiente, no se escriben aquí.
+[auth.external.google]
+enabled = false
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"

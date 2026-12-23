@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+
+# estado local de la CLI de Supabase
+supabase/.temp
+supabase/.branches
+
+# llaves y configuración personal
+*.pem
+*.key
+.claude/settings.local.json
