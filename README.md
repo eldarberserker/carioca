@@ -60,7 +60,7 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - Si a alguien se le corta la conexión en su turno, a los 45 segundos el servidor toma del mazo y descarta esa carta. Puede volver cuando quiera.
 - Se pueden sumar 1, 2 o 3 bots al crear la partida. Juegan solo con lo que vería una persona en su lugar.
 - Cada partida parte con 0 puntos. El ranking cuenta partidas ganadas, y solo las que jugaron al menos dos personas.
-- Máximo de jugadores: con 2 barajas, 7 (12 cartas) o 5 (16 cartas); con 3 o 4 barajas, 8.
+- Máximo de jugadores, contando los bots: 4 con 2 barajas, 6 con 3 y 8 con 4.
 
 ## Estructura
 

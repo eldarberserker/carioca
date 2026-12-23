@@ -16,6 +16,21 @@ La web SHALL permitir escribir un nombre, unirse con un código, crear una parti
 - **WHEN** alguien intenta unirse o crear sin escribir su nombre
 - **THEN** la web se lo pide y lleva el cursor a ese campo
 
+### Requirement: Cupo al crear una partida
+La pantalla para crear una partida SHALL mostrar el máximo de jugadores de la configuración elegida. Si hay bots, SHALL indicar que se puede invitar a más personas solo cuando quede cupo.
+
+#### Scenario: Cambiar las barajas
+- **WHEN** el jugador cambia de 2 a 3 barajas
+- **THEN** el máximo mostrado pasa de 4 a 6 jugadores
+
+#### Scenario: Mesa completa con bots
+- **WHEN** el jugador elige 2 barajas y 3 bots
+- **THEN** la pantalla avisa que la mesa está completa y no sugiere invitar a más personas
+
+#### Scenario: Queda cupo con bots
+- **WHEN** el jugador elige 3 barajas y 3 bots
+- **THEN** la pantalla indica que puede jugar solo o invitar a más personas
+
 ### Requirement: Sala de espera
 La web SHALL mostrar el código, un botón para copiar el enlace de invitación, los jugadores con su estado y un resumen de la configuración. Solo el anfitrión SHALL ver el botón para empezar, desactivado mientras haya menos de 2 jugadores.
 
