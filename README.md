@@ -69,3 +69,14 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - `src/`: interfaz
 - `scripts/generar-cartas.ts` y `scripts/figuras.ts`: dibujan la baraja en SVG (ilustraciones originales)
 - `supabase/`: migración y `config.toml`
+- `openspec/`: specs de lo que hace el juego hoy y cambios propuestos
+
+## Cambios con OpenSpec
+
+`openspec/specs/` describe el comportamiento actual. Para cambiarlo, primero se propone y después se programa. Necesita la CLI:
+
+```bash
+npm install -g @fission-ai/openspec
+```
+
+Desde Claude Code o Copilot en VS Code: `/openspec-propose "tu idea"`, luego `/openspec-apply-change` y, al terminar, `/openspec-archive-change`. Las skills están en `.agents/skills`, y `.claude/skills` las enlaza. `openspec validate --all --strict` revisa el formato.
