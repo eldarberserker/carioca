@@ -49,7 +49,10 @@ export function Crear({ nombre, volver }: { nombre: string; volver: () => void }
         <Opciones titulo="Barajas" valor={c.barajas} opciones={[[2, '2 barajas'], [3, '3 barajas'], [4, '4 barajas']]} cambiar={cambiarBarajas} />
         <p className="nota">Hasta {maxJugadores(c)} jugadores{c.bots > 0 && ', contando los bots'}.</p>
         <Opciones titulo="Bots" valor={c.bots} opciones={[[0, 'Sin bots'], [1, '1 bot'], [2, '2 bots'], [3, '3 bots']]} cambiar={(bots) => poner({ bots })} />
-        {c.bots > 0 && <p className="nota">Puedes jugar solo o invitar a más personas. Para sumar al ranking deben jugar al menos dos personas.</p>}
+        {c.bots > 0 && <p className="nota">
+          {c.bots + 1 < maxJugadores(c) ? 'Puedes jugar solo o invitar a más personas.' : 'La mesa está completa: juegas solo contra los bots.'}
+          {' '}Para sumar al ranking deben jugar al menos dos personas.
+        </p>}
 
         <fieldset className="colores">
           <legend>Color de los reversos</legend>

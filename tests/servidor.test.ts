@@ -113,6 +113,19 @@ test('bots: juegan solos, la sala se cierra al salir y no suman al ranking', asy
   c.ws.close();
 });
 
+test('los bots ocupan cupo: con 2 barajas y 3 bots no entra nadie más', async () => {
+  const a = new Cliente(), b = new Cliente();
+  await a.hola('Eli');
+  await b.hola('Fran');
+  a.enviar({ t: 'crear', config: { ...CONFIG_INICIAL, barajas: 2, bots: 3 } });
+  const sala = await a.hasta(() => a.sala);
+  assert.deepEqual([sala.miembros.length, sala.maximo], [4, 4]);
+  b.enviar({ t: 'unirse', codigo: sala.codigo });
+  await b.hasta(() => b.recibidos.find((m) => m.t === 'error' && /La sala está llena/.test(m.mensaje)));
+  assert.equal(b.sala, null);
+  for (const c of [a, b]) c.ws.close();
+});
+
 test('mensajes basura no botan el servidor', async () => {
   const c = new Cliente();
   await c.hola('Caro');

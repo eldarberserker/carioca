@@ -47,11 +47,8 @@ export function nombreFigura(f: Figura): string {
 
 export const cartasDeFigura = (f: Figura) => f.reduce((s, t) => s + TAMANO[t], 0);
 
-/** Siempre quedan al menos 15 cartas en el mazo después de repartir. */
-export function maxJugadores(config: Pick<Config, 'cartas' | 'barajas'>): number {
-  const total = config.barajas * (52 + COMODINES_POR_BARAJA);
-  return Math.min(8, Math.floor((total - 15) / (config.cartas + 1)));
-}
+/** Dos jugadores por baraja, contando los bots. */
+export const maxJugadores = (config: Pick<Config, 'barajas'>) => config.barajas * 2;
 
 /** Devuelve una configuración limpia, o null si no es válida. */
 export function validarConfig(c: unknown): Config | null {

@@ -60,7 +60,7 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - Si a alguien se le corta la conexión en su turno, a los 45 segundos el servidor toma del mazo y descarta esa carta. Puede volver cuando quiera.
 - Se pueden sumar 1, 2 o 3 bots al crear la partida. Juegan solo con lo que vería una persona en su lugar.
 - Cada partida parte con 0 puntos. El ranking cuenta partidas ganadas, y solo las que jugaron al menos dos personas.
-- Máximo de jugadores: con 2 barajas, 7 (12 cartas) o 5 (16 cartas); con 3 o 4 barajas, 8.
+- Máximo de jugadores, contando los bots: 4 con 2 barajas, 6 con 3 y 8 con 4.
 
 ## Estructura
 
@@ -69,3 +69,14 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - `src/`: interfaz
 - `scripts/generar-cartas.ts` y `scripts/figuras.ts`: dibujan la baraja en SVG (ilustraciones originales)
 - `supabase/`: migración y `config.toml`
+- `openspec/`: specs de lo que hace el juego hoy y cambios propuestos
+
+## Cambios con OpenSpec
+
+`openspec/specs/` describe el comportamiento actual. Para cambiarlo, primero se propone y después se programa. Necesita la CLI:
+
+```bash
+npm install -g @fission-ai/openspec
+```
+
+Desde Claude Code o Copilot en VS Code: `/openspec-propose "tu idea"`, luego `/openspec-apply-change` y, al terminar, `/openspec-archive-change`. Las skills están en `.agents/skills`, y `.claude/skills` las enlaza. `openspec validate --all --strict` revisa el formato.

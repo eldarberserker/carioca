@@ -81,7 +81,10 @@ test('rondas y capacidad', () => {
   assert.deepEqual(r(12, 'ambas').slice(-3), ['EEE', 'TTTT', 'R']);
   assert.deepEqual(r(16), ['TE', 'EE', 'TTT', 'TTE', 'TEE', 'EEE', 'TTTT', 'TTTE', 'TTEE', 'TEEE', 'EEEE']);
   assert.equal(nombreFigura(['T', 'E', 'E']), '1 trío y 2 escalas');
-  assert.deepEqual([maxJugadores({ cartas: 12, barajas: 2 }), maxJugadores({ cartas: 16, barajas: 2 }), maxJugadores({ cartas: 16, barajas: 4 })], [7, 5, 8]);
+  for (const cartas of [12, 16] as const) {
+    const config: Config = { ...CONFIG_INICIAL, cartas };
+    assert.deepEqual(([2, 3, 4] as const).map((barajas) => maxJugadores({ ...config, barajas })), [4, 6, 8]);
+  }
 });
 
 test('configuración inválida se rechaza', () => {
@@ -205,7 +208,7 @@ function jugar(p: Partida, azar: (n: number) => number) {
   else descartar(p, id, j.carta, nada);
 }
 
-for (const [cartasN, barajas, n] of [[12, 2, 2], [12, 2, 7], [12, 3, 8], [12, 4, 8], [16, 2, 5], [16, 3, 8], [16, 4, 8]] as const) {
+for (const [cartasN, barajas, n] of [[12, 2, 2], [12, 2, 3], [12, 2, 4], [12, 3, 6], [12, 4, 8], [16, 2, 4], [16, 3, 5], [16, 3, 6], [16, 4, 8]] as const) {
   test(`simulación completa: ${cartasN} cartas, ${barajas} barajas, ${n} jugadores`, (t) => {
     const azar = azarCon(cartasN * 100 + n);
     const colores = (['negro', 'verde', 'azul', 'rojo'] as const).slice(0, barajas);

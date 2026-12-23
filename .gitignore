@@ -11,4 +11,5 @@ supabase/.branches
 # llaves y configuración personal
 *.pem
 *.key
+client_secret_*.json
 .claude/settings.local.json

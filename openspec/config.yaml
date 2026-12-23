@@ -1,0 +1,25 @@
+schema: spec-driven
+
+context: |
+  Language: Spanish
+  All artifacts must be written in Spanish.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Restricciones del proyecto:
+  - Las reglas del juego viven en shared/ y las usan el servidor (valida) y la web (guía). No se duplican.
+  - El servidor es la autoridad: la web nunca decide si una jugada es válida.
+  - Ningún mensaje a un jugador puede revelar el mazo ni las manos ajenas durante la ronda.
+  - La llave secreta de Supabase solo la usa el servidor; nunca lleva el prefijo VITE_.
+  - El juego debe seguir funcionando sin Supabase, con los datos en memoria.
+  - Las partidas en curso viven en un solo proceso; no se asumen varias réplicas.
+  - Identificadores, textos de la interfaz y comentarios van en español.
+
+githubCopilot:
+  cloudAgent: false
+skillsScope: project
+
+rules:
+  tasks:
+    - Incluir pruebas en tests/ para los cambios de reglas, servidor o SQL.
+    - Terminar con npm test y npm run build sin errores.
+    - Actualizar el README si cambian las reglas, los comandos o la puesta en producción.

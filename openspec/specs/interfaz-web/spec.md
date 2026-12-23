@@ -1,0 +1,96 @@
+# interfaz-web Specification
+
+## Purpose
+Define lo que una persona puede ver y hacer en la web: entrar e invitar, manejar su mano, jugar en la mesa, seguir las jugadas de los demás y consultar los puntajes.
+
+## Requirements
+
+### Requirement: Pantalla de inicio
+La web SHALL permitir escribir un nombre, unirse con un código, crear una partida y ver el ranking. MUST pedir el nombre antes de unirse o crear.
+
+#### Scenario: Abrir un enlace de invitación
+- **WHEN** alguien sin sala abre una dirección con `?sala=CÓDIGO`
+- **THEN** el código aparece ya escrito en el formulario
+
+#### Scenario: Falta el nombre
+- **WHEN** alguien intenta unirse o crear sin escribir su nombre
+- **THEN** la web se lo pide y lleva el cursor a ese campo
+
+### Requirement: Cupo al crear una partida
+La pantalla para crear una partida SHALL mostrar el máximo de jugadores de la configuración elegida. Si hay bots, SHALL indicar que se puede invitar a más personas solo cuando quede cupo.
+
+#### Scenario: Cambiar las barajas
+- **WHEN** el jugador cambia de 2 a 3 barajas
+- **THEN** el máximo mostrado pasa de 4 a 6 jugadores
+
+#### Scenario: Mesa completa con bots
+- **WHEN** el jugador elige 2 barajas y 3 bots
+- **THEN** la pantalla avisa que la mesa está completa y no sugiere invitar a más personas
+
+#### Scenario: Queda cupo con bots
+- **WHEN** el jugador elige 3 barajas y 3 bots
+- **THEN** la pantalla indica que puede jugar solo o invitar a más personas
+
+### Requirement: Sala de espera
+La web SHALL mostrar el código, un botón para copiar el enlace de invitación, los jugadores con su estado y un resumen de la configuración. Solo el anfitrión SHALL ver el botón para empezar, desactivado mientras haya menos de 2 jugadores.
+
+#### Scenario: Compartir la sala
+- **WHEN** un miembro pulsa "Copiar enlace"
+- **THEN** se copia una dirección que incluye el código de la sala
+
+### Requirement: Organizar la mano
+El jugador SHALL poder ordenar su mano arrastrando cartas, por número o por pinta, también fuera de su turno. Las cartas nuevas SHALL agregarse al final y la carta recién tomada SHALL destacarse.
+
+#### Scenario: Llega una carta nueva
+- **WHEN** el jugador toma una carta después de ordenar su mano
+- **THEN** la carta aparece destacada al final y el resto conserva su orden
+
+### Requirement: Preparar la bajada
+Mientras no se haya bajado, el jugador SHALL poder separar cartas en un espacio por cada grupo que pide la ronda. Cada espacio SHALL indicar si está listo, incompleto o no calza, y permitir mover un comodín de un extremo al otro de una escala. El botón "Bajarme" SHALL activarse solo cuando la bajada es posible.
+
+#### Scenario: Figura completa en su turno
+- **WHEN** todos los espacios están listos, el jugador ya tomó una carta y la vuelta lo permite
+- **THEN** el botón "Bajarme" queda activo
+
+#### Scenario: Grupo que no calza
+- **WHEN** un espacio tiene todas sus cartas pero no forman el grupo
+- **THEN** el espacio indica que no calza y "Bajarme" sigue desactivado
+
+### Requirement: Jugar con botones o arrastrando
+El jugador SHALL poder descartar, agregar a la mesa y preparar grupos tanto seleccionando cartas y pulsando botones como arrastrándolas, con mouse o en pantallas táctiles.
+
+#### Scenario: Agregar una carta seleccionada
+- **WHEN** el jugador puede agregar y selecciona una sola carta que calza en un grupo
+- **THEN** ese grupo muestra un botón para agregarla en cada extremo posible
+
+#### Scenario: Arrastrar al descarte fuera de turno
+- **WHEN** el jugador arrastra una carta al descarte sin ser su turno
+- **THEN** la carta vuelve a la mano y la web explica que todavía no es su turno
+
+### Requirement: Seguir la partida
+La mesa SHALL mostrar la figura y el número de la ronda, de quién es el turno, qué puede hacer el jugador, los puntos, la cantidad de cartas y los grupos de cada rival, y las 3 últimas jugadas en texto. Las cartas que se mueven SHALL animarse, salvo que el sistema del jugador pida reducir el movimiento.
+
+#### Scenario: Movimiento reducido
+- **WHEN** el sistema operativo tiene activada la reducción de movimiento
+- **THEN** las cartas cambian de lugar sin animación de vuelo
+
+### Requirement: Puntajes y resumen
+El jugador SHALL poder consultar durante la partida los puntos por ronda y el total. Al terminar cada ronda y la partida, la web SHALL mostrar quién ganó, las cartas que le quedaron a cada uno y los puntos sumados.
+
+#### Scenario: Termina una ronda intermedia
+- **WHEN** termina una ronda que no es la última
+- **THEN** todos ven el resumen, y solo el anfitrión ve el botón para seguir con la próxima
+
+### Requirement: Confirmar la salida
+La web MUST pedir confirmación antes de salir de una partida en curso y advertir que no se podrá volver.
+
+#### Scenario: Pulsar salir por error
+- **WHEN** el jugador pulsa "Salir" en la mesa y luego "Seguir jugando"
+- **THEN** la partida continúa sin cambios
+
+### Requirement: Baraja propia
+La web SHALL usar imágenes SVG propias para las 52 cartas, los 2 comodines y los 7 colores de reverso (negro, verde, púrpura, cyan, gris, azul y rojo), generadas con `npm run cartas`. Cada carta visible SHALL tener un texto alternativo con su nombre.
+
+#### Scenario: Regenerar la baraja
+- **WHEN** se ejecuta `npm run cartas`
+- **THEN** se escriben 61 imágenes en `public/cartas`
