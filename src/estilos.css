@@ -72,6 +72,11 @@ tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparen
 .unirse { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
 .unirse input { letter-spacing: .12em; }
 .unirse .boton { min-height: 48px; }
+.google { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--panel-borde); }
+.google .boton { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; border-color: #7f9a9b; }
+.google .boton:hover { background: #e8f0ef; }
+.google .nota { text-align: center; }
+.sesion { display: flex; align-items: center; gap: 12px; }
 .ranking { grid-column: 1 / -1; display: grid; gap: 12px; }
 .ranking p { color: var(--tenue); }
 

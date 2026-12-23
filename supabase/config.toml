@@ -11,10 +11,10 @@ max_rows = 1000
 [auth]
 enabled = true
 site_url = "http://localhost:5173"
-additional_redirect_urls = []
+additional_redirect_urls = ["http://localhost:5173/"]
 
-# Pendiente: ingreso con Google. Las credenciales se leen del ambiente, no se escriben aquí.
+# Ingreso con Google. Las credenciales se leen del ambiente, no se escriben aquí.
 [auth.external.google]
-enabled = false
+enabled = true
 client_id = "env(GOOGLE_CLIENT_ID)"
 secret = "env(GOOGLE_CLIENT_SECRET)"

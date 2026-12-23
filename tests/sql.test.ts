@@ -1,6 +1,6 @@
-// Ejecuta la migración en un Postgres embebido con los roles que trae Supabase.
+// Ejecuta las migraciones en un Postgres embebido con los roles que trae Supabase.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 
@@ -8,9 +8,10 @@ test('migración, guardado y ranking', async () => {
   const db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users (id uuid primary key);`);
-  const sql = readFileSync(new URL('../supabase/migrations/0001_carioca.sql', import.meta.url), 'utf8');
+  const carpeta = new URL('../supabase/migrations/', import.meta.url);
+  const sql = readdirSync(carpeta).sort().map((f) => readFileSync(new URL(f, carpeta), 'utf8')).join('\n');
   await db.exec(sql);
-  await db.exec(sql); // se puede repetir
+  await db.exec(sql); // se pueden repetir
   const [a, b, p] = [1, 2, 3].map((n) => `00000000-0000-4000-8000-00000000000${n}`);
   await db.exec('set role service_role');
   await db.query(`insert into public.jugadores (id, nombre, token_hash) values ($1, 'Ana', 'x'), ($2, 'Beto', 'y')`, [a, b]);
@@ -27,6 +28,19 @@ test('migración, guardado y ranking', async () => {
   assert.deepEqual(rows, [
     { nombre: 'Ana', ganadas: 1, jugadas: 1 },
     { nombre: 'Beto', ganadas: 0, jugadas: 1 },
+  ]);
+
+  // cuentas: un jugador por cuenta y sin clave de invitado
+  await db.exec('reset role');
+  await db.query('insert into auth.users (id) values ($1)', [p]);
+  await db.exec('set role service_role');
+  await db.query('update public.jugadores set usuario_id = $1, token_hash = null where id = $2', [p, a]);
+  await assert.rejects(db.query('update public.jugadores set usuario_id = $1 where id = $2', [p, b]), /unique/);
+  await db.exec('reset role');
+  await db.exec(sql); // repetir con datos los conserva
+  assert.deepEqual((await db.query('select nombre, token_hash, usuario_id from public.jugadores order by nombre')).rows, [
+    { nombre: 'Ana', token_hash: null, usuario_id: p },
+    { nombre: 'Beto', token_hash: 'y', usuario_id: null },
   ]);
   await db.exec('set role anon');
   await assert.rejects(db.query('select * from public.jugadores'), /permission denied/);

@@ -123,7 +123,11 @@ export interface VistaSala {
 }
 
 export type MensajeCliente =
-  | { t: 'hola'; nombre: string; id?: string; token?: string }
+  /**
+   * id y token: el invitado que recuerda el navegador. acceso: sesión de una cuenta de Google.
+   * heredar: si la cuenta nueva se queda con las partidas de ese invitado; sin valor, el servidor pregunta.
+   */
+  | { t: 'hola'; nombre?: string; id?: string; token?: string; acceso?: string; heredar?: boolean }
   | { t: 'crear'; config: Config }
   | { t: 'unirse'; codigo: string }
   | { t: 'salir' }
@@ -137,9 +141,20 @@ export type MensajeCliente =
   | { t: 'revancha' };
 
 export type MensajeServidor =
-  | { t: 'sesion'; id: string; token: string; nombre: string }
+  /** token: solo para invitados */
+  | { t: 'sesion'; id: string; token?: string; nombre: string }
+  | { t: 'heredar'; nombre: string; partidas: number }
   | { t: 'sala'; sala: VistaSala | null }
   | { t: 'error'; mensaje: string };
+
+/** Códigos con que el servidor cierra la conexión. */
+export const CIERRE = { reemplazada: 4001, sesionNoValida: 4003, demasiados: 4008, fallaTemporal: 1011 } as const;
+
+/** Datos públicos para entrar con Google. */
+export interface ConfigCuentas {
+  url: string;
+  clave: string;
+}
 
 export interface FilaRanking {
   jugador_id: string;

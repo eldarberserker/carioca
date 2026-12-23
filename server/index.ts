@@ -1,20 +1,25 @@
 // Servidor del juego: WebSocket en /ws, ranking en /api/ranking y la web compilada (dist).
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createClient } from '@supabase/supabase-js';
 import sirv from 'sirv';
 import { WebSocketServer } from 'ws';
 import type { WebSocket } from 'ws';
 import { ErrorJuego } from '../shared/partida.ts';
+import { CIERRE } from '../shared/tipos.ts';
 import type { FilaRanking, MensajeCliente, MensajeServidor } from '../shared/tipos.ts';
+import { configCuentas, crearValidador, SesionNoValida } from './cuentas.ts';
 import { abrirDatos } from './datos.ts';
+import { identificar } from './identidad.ts';
+import type { Contexto } from './identidad.ts';
 import { Salas } from './salas.ts';
 import type { Sesion } from './salas.ts';
 
 const PUERTO = Number(process.env.PORT) || 3001;
 const datos = abrirDatos();
 const salas = new Salas(datos);
+const cuentas = configCuentas(process.env);
 
 // ---------- HTTP ----------
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
@@ -29,6 +34,7 @@ const http = createServer(async (req, res) => {
     res.end(JSON.stringify(cuerpo));
   };
   if (ruta === '/api/salud') return json(200, { ok: true });
+  if (ruta === '/api/config') return json(200, { cuentas });
   if (ruta === '/api/ranking') {
     try {
       if (!cache || cache.hasta < Date.now()) cache = { filas: await datos.ranking(), hasta: Date.now() + 5000 };
@@ -42,29 +48,18 @@ const http = createServer(async (req, res) => {
   json(404, { error: 'Falta compilar la web: npm run build' });
 });
 
-// ---------- Sesiones de invitados ----------
-const hash = (t: string) => createHash('sha256').update(t).digest('hex');
-const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const sesiones = new Map<string, Sesion & { tokenHash: string; ws: WebSocket | null }>();
-
-const limpiarNombre = (n: unknown) =>
-  [...String(n ?? '').replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 20).join('').trim();
-
-async function identificar(m: Extract<MensajeCliente, { t: 'hola' }>) {
-  const nombre = limpiarNombre(m.nombre);
-  if (!nombre) throw new ErrorJuego('Escribe un nombre para jugar.');
-  if (typeof m.id === 'string' && typeof m.token === 'string' && UUID.test(m.id)) {
-    const previo = sesiones.get(m.id)?.tokenHash ?? (await datos.buscarJugador(m.id))?.token_hash;
-    if (previo && iguales(previo, hash(m.token))) {
-      await datos.guardarJugador({ id: m.id, nombre, token_hash: previo });
-      return { id: m.id, token: m.token, nombre };
-    }
-  }
-  const nuevo = { id: randomUUID() as string, token: randomBytes(32).toString('base64url'), nombre };
-  await datos.guardarJugador({ id: nuevo.id, nombre, token_hash: hash(nuevo.token) });
-  return nuevo;
-}
+// ---------- Sesiones ----------
+const sesiones = new Map<string, Sesion & { tokenHash: string | null; ws: WebSocket | null }>();
+const contexto: Contexto = {
+  datos,
+  validar: cuentas && crearValidador(createClient(cuentas.url, cuentas.clave, { auth: { persistSession: false, autoRefreshToken: false } }).auth),
+  hashEnMemoria: (id) => sesiones.get(id)?.tokenHash,
+  estaEnSala: (id) => salas.estaEnSala(id),
+  olvidarClave(id) {
+    const s = sesiones.get(id);
+    if (s) s.tokenHash = null;
+  },
+};
 
 // ---------- WebSocket ----------
 const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8 * 1024 });
@@ -87,7 +82,7 @@ wss.on('connection', (ws) => {
     const ahora = Date.now();
     cupo = Math.min(30, cupo + (ahora - ultimo) / 100);
     ultimo = ahora;
-    if (--cupo < 0) return ws.close(4008, 'Demasiados mensajes');
+    if (--cupo < 0) return ws.close(CIERRE.demasiados, 'Demasiados mensajes');
 
     try {
       let m: MensajeCliente;
@@ -102,18 +97,28 @@ wss.on('connection', (ws) => {
         if (sesion || identificando) return;
         identificando = true;
         try {
-          const { id, token, nombre } = await identificar(m);
+          const quien = await identificar(m, contexto);
           if (ws.readyState !== ws.OPEN) return;
-          const s = sesiones.get(id) ?? { id, nombre, tokenHash: hash(token), enviar: null, ws: null };
+          if ('preguntar' in quien) return enviar({ t: 'heredar', ...quien.preguntar });
+          const { id, token, nombre, tokenHash } = quien;
+          const s = sesiones.get(id) ?? { id, nombre, tokenHash, enviar: null, ws: null };
+          // una cuenta heredó a este invitado mientras se identificaba
+          if (tokenHash && !s.tokenHash) throw new ErrorJuego('Este invitado ahora pertenece a una cuenta.');
           const anterior = s.ws;
           s.nombre = nombre;
           s.ws = ws;
           s.enviar = enviar;
           sesiones.set(id, s);
           sesion = s;
-          anterior?.close(4001, 'Abierto en otra pestaña');
+          anterior?.close(CIERRE.reemplazada, 'Abierto en otro lugar');
           enviar({ t: 'sesion', id, token, nombre });
           salas.conectar(s);
+        } catch (e) {
+          // con una cuenta, la web distingue entre volver a entrar y reintentar
+          if (m.acceso === undefined || e instanceof ErrorJuego) throw e;
+          if (e instanceof SesionNoValida) return ws.close(CIERRE.sesionNoValida, 'Sesión no válida');
+          console.error('No se pudo comprobar la cuenta:', e);
+          ws.close(CIERRE.fallaTemporal, 'Falla temporal');
         } finally {
           identificando = false;
         }
