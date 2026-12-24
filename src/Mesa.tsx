@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode } from 'react';
 import { armarGrupo, esComodin, ladosPosibles, nombreCarta, nombreFigura, TAMANO } from '../shared/reglas.ts';
 import type { Carta, Evento, Grupo, Lado, VistaJuego, VistaSala } from '../shared/tipos.ts';
@@ -6,6 +6,7 @@ import { Avatar } from './Avatar.tsx';
 import { ImagenCarta, precargar, Reverso } from './Carta.tsx';
 import { enviar, mostrarError } from './conexion.ts';
 import { Puntajes, Resumen } from './Puntajes.tsx';
+import { BotonStickers, Sticker } from './Stickers.tsx';
 import { useVuelos } from './vuelos.ts';
 
 const TITULO = { T: 'Trío', E: 'Escala', R: 'Escala real' };
@@ -201,6 +202,7 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
                 </div>
               )}
               {gruposDe(j.id)}
+              <Sticker jugador={j.id} nombre={j.nombre} />
             </article>
           );
         })}
@@ -220,7 +222,12 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
       </section>
 
       <section className={`mi-lado ${miTurno ? 'activo' : ''}`} aria-label="Tus cartas">
-        <p className="estado" role="status"><span className="con-avatar"><Avatar id={yo} nombre={yoJugador.nombre} foto={sala.miembros.find((m) => m.id === yo)?.foto} />{estado}</span><small>{yoJugador.puntos} puntos</small></p>
+        <div className="estado">
+          <p className="con-avatar" role="status"><Avatar id={yo} nombre={yoJugador.nombre} foto={sala.miembros.find((m) => m.id === yo)?.foto} />{estado}</p>
+          <small>{yoJugador.puntos} puntos</small>
+          <BotonStickers />
+          <Sticker jugador={yo} nombre="Tú" />
+        </div>
         {gruposDe(yo)}
         {!yoJugador.bajado && (
           <div className="huecos">
@@ -299,7 +306,8 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
 
 export function Dialogo({ cerrar, children }: { cerrar?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // antes de quitarlo de la página: así el foco vuelve al botón que lo abrió
+  useLayoutEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
     return () => d.close();

@@ -3,6 +3,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import * as motor from '../shared/partida.ts';
 import type { Partida } from '../shared/partida.ts';
 import { maxJugadores, validarConfig } from '../shared/reglas.ts';
+import { nombreSticker, PAUSA_STICKER } from '../shared/stickers.ts';
 import type { Accion, Config, Evento, MensajeCliente, MensajeServidor } from '../shared/tipos.ts';
 import { decidir, NOMBRES_BOTS } from './bot.ts';
 import type { Datos } from './datos.ts';
@@ -24,6 +25,8 @@ export interface Sesion {
   foto?: string | null;
   /** cuenta que aún no confirma su perfil: no puede entrar a una sala */
   porConfirmar?: boolean;
+  /** cuándo envió su último sticker */
+  ultimoSticker?: number;
 }
 
 interface Sala {
@@ -90,6 +93,7 @@ export class Salas {
     const sala = this.deJugador.get(s.id);
     if (!sala) throw new ErrorJuego('No estás en ninguna sala.');
     if (m.t === 'salir') return this.salir(s);
+    if (m.t === 'sticker') return this.enviarSticker(sala, s, m.sticker);
 
     const avisar = this.avisador(sala);
     const p = sala.partida;
@@ -138,6 +142,15 @@ export class Salas {
         throw new ErrorJuego('Mensaje desconocido.');
     }
     this.difundir(sala);
+  }
+
+  /** No usa difundir: reiniciaría el reloj del turno. */
+  private enviarSticker(sala: Sala, s: Sesion, sticker: unknown) {
+    if (typeof sticker !== 'string' || !nombreSticker(sticker)) throw new ErrorJuego('Ese sticker no existe.');
+    const ahora = Date.now();
+    if (ahora - (s.ultimoSticker ?? 0) < PAUSA_STICKER) throw new ErrorJuego('Espera un momento antes de enviar otro sticker.');
+    s.ultimoSticker = ahora;
+    for (const m of sala.miembros.values()) m.enviar?.({ t: 'sticker', jugador: s.id, sticker });
   }
 
   private soloAnfitrion(sala: Sala, s: Sesion) {

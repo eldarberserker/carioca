@@ -4,6 +4,7 @@ import type { VistaSala } from '../shared/tipos.ts';
 import { Avatar } from './Avatar.tsx';
 import { precargar, Reverso } from './Carta.tsx';
 import { enviar } from './conexion.ts';
+import { BotonStickers, Sticker } from './Stickers.tsx';
 import { useTemas } from './temas.ts';
 
 export function Lobby({ sala }: { sala: VistaSala }) {
@@ -33,12 +34,13 @@ export function Lobby({ sala }: { sala: VistaSala }) {
         <button className="boton" onClick={compartir}>{copiado ? 'Enlace copiado' : 'Copiar enlace'}</button>
       </section>
       <section className="panel">
-        <h2>Jugadores ({miembros.length} de {sala.maximo})</h2>
+        <header><h2>Jugadores ({miembros.length} de {sala.maximo})</h2><BotonStickers /></header>
         <ul className="miembros">
           {miembros.map((m) => (
             <li key={m.id} className={m.conectado ? '' : 'ausente'}>
               <span className="con-avatar"><Avatar {...m} /><span>{m.nombre}{m.id === sala.yo && ' (tú)'}</span></span>
               <small>{m.bot ? 'Bot' : !m.conectado ? 'Sin conexión' : m.id === sala.anfitrion ? 'Creó la partida' : ''}</small>
+              <Sticker jugador={m.id} nombre={m.id === sala.yo ? 'Tú' : m.nombre} />
             </li>
           ))}
         </ul>

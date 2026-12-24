@@ -6,7 +6,7 @@ El servidor envía a cada miembro la sala completa después de cada cambio, y en
 
 El resumen de la ronda es una ventana modal que cubre la mesa, justo en el momento en que más se querrá felicitar o burlarse.
 
-Se dibujó una muestra de los 15 stickers en GIF de 200 × 200 px, con 24 cuadros a 20 por segundo. Cada uno pesa entre 75 y 111 KB, y se distinguen a 64 px sobre fondo claro y oscuro. El código de esa muestra está en `referencia/dibujos.ts`.
+Se dibujó una muestra de los 15 stickers en GIF de 200 × 200 px, con 24 cuadros a 20 por segundo. Cada uno pesa entre 75 y 111 KB, y se distinguen a 64 px sobre fondo claro y oscuro. Su código está en `scripts/stickers.ts`.
 
 ## Goals / Non-Goals
 

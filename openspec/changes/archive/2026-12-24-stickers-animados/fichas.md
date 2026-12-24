@@ -1,6 +1,6 @@
 # Fichas de los stickers
 
-Dirección de arte y detalle de los 15 stickers. La muestra animada se genera con `referencia/dibujos.ts`.
+Dirección de arte y detalle de los 15 stickers. Los GIF se generan con `npm run stickers`, a partir de `scripts/stickers.ts`.
 
 ## Reglas para todos
 
