@@ -10,7 +10,7 @@ Un tema SHALL ser una carpeta dentro de la carpeta de temas, con una imagen SVG 
 
 #### Scenario: Reversos comunes
 - **WHEN** se juega con cualquier tema
-- **THEN** los reversos son los 7 colores de siempre
+- **THEN** los reversos disponibles son los mismos 8 colores
 
 ### Requirement: Descubrimiento de temas
 El sistema SHALL ofrecer toda carpeta de tema válida sin cambios en el código. En desarrollo SHALL aparecer al volver a abrir la página; en producción, al compilar y publicar.
