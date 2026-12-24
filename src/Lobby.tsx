@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { rondasDe } from '../shared/reglas.ts';
 import type { VistaSala } from '../shared/tipos.ts';
+import { Avatar } from './Avatar.tsx';
 import { precargar, Reverso } from './Carta.tsx';
 import { enviar } from './conexion.ts';
 
@@ -33,7 +34,7 @@ export function Lobby({ sala }: { sala: VistaSala }) {
         <ul className="miembros">
           {miembros.map((m) => (
             <li key={m.id} className={m.conectado ? '' : 'ausente'}>
-              {m.nombre}{m.id === sala.yo && ' (tú)'}
+              <span className="con-avatar"><Avatar {...m} /><span>{m.nombre}{m.id === sala.yo && ' (tú)'}</span></span>
               <small>{m.bot ? 'Bot' : !m.conectado ? 'Sin conexión' : m.id === sala.anfitrion ? 'Creó la partida' : ''}</small>
             </li>
           ))}

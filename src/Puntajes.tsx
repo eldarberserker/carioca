@@ -1,5 +1,6 @@
 import { nombreFigura, sumarPuntos } from '../shared/reglas.ts';
 import type { VistaJuego, VistaSala } from '../shared/tipos.ts';
+import { Avatar } from './Avatar.tsx';
 import { ImagenCarta } from './Carta.tsx';
 import { enviar } from './conexion.ts';
 import { Dialogo } from './Mesa.tsx';
@@ -52,7 +53,7 @@ export function Resumen({ sala, juego }: { sala: VistaSala; juego: VistaJuego })
       <ul className="resultado">
         {orden.map((j) => (
           <li key={j.id}>
-            <b>{j.id === yo ? 'Tú' : j.nombre}</b>
+            <b className="con-avatar"><Avatar id={j.id} nombre={j.nombre} foto={sala.miembros.find((m) => m.id === j.id)?.foto} />{j.id === yo ? 'Tú' : j.nombre}</b>
             <span className="total">{j.abandono ? 'Se fue' : `${j.puntos} puntos`}</span>
             {cerrada && !j.abandono && (
               <div>

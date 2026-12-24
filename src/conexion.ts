@@ -1,10 +1,20 @@
-// Conexión WebSocket con el servidor: identidad del invitado, reconexión y estado de la sala.
+// Conexión WebSocket con el servidor: identidad del jugador, reconexión y estado de la sala.
 import { useSyncExternalStore } from 'react';
-import type { MensajeCliente, MensajeServidor, VistaSala } from '../shared/tipos.ts';
+import { CIERRE } from '../shared/tipos.ts';
+import type { MensajeCliente, MensajeServidor, Perfil, VistaSala } from '../shared/tipos.ts';
+import { haySesion, ingresoFallido, irAGoogle, olvidarCuenta, pedirConfig, sesionGuardada, tokenVigente } from './cuenta.ts';
 
 interface Estado {
   red: 'inactiva' | 'conectando' | 'lista' | 'reemplazada';
+  id: string;
   nombre: string;
+  foto: string | null;
+  /** la cuenta debe confirmar su perfil antes de jugar */
+  porConfirmar: boolean;
+  /** no: el servidor no la ofrece; disponible: se puede entrar; activa: con sesión de Google */
+  cuenta: 'no' | 'disponible' | 'activa';
+  /** la cuenta es nueva y este navegador tiene un invitado con partidas */
+  herencia: { nombre: string; partidas: number } | null;
   sala: VistaSala | null;
   error: { mensaje: string; n: number } | null;
 }
@@ -20,7 +30,7 @@ function leer(): Guardado | null {
   }
 }
 
-let estado: Estado = { red: 'inactiva', nombre: leer()?.nombre ?? '', sala: null, error: null };
+let estado: Estado = { red: 'inactiva', id: '', nombre: leer()?.nombre ?? '', foto: null, porConfirmar: false, cuenta: 'no', herencia: null, sala: null, error: null };
 const oyentes = new Set<() => void>();
 const cambiar = (c: Partial<Estado>) => {
   estado = { ...estado, ...c };
@@ -32,31 +42,54 @@ let intentos = 0;
 let reintento = 0;
 let pendiente: MensajeCliente | null = null;
 
-function abrir(nombre: string) {
+/** Con una cuenta, sin nombre se usa el que ya tiene guardado. */
+type Pedido = { nombre?: string; heredar?: boolean };
+
+function cortar() {
   clearTimeout(reintento);
   if (ws) {
     ws.onclose = null;
     ws.close();
   }
-  cambiar({ red: 'conectando', nombre });
+}
+
+function abrir(pedido: Pedido) {
+  cortar();
+  const conCuenta = estado.cuenta === 'activa';
+  cambiar({ red: 'conectando', nombre: pedido.nombre ?? estado.nombre });
   const actual = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws = actual;
-  actual.onopen = () => {
+  actual.onopen = async () => {
+    let acceso: string | undefined;
+    if (conCuenta) {
+      try {
+        acceso = (await tokenVigente()) ?? undefined;
+      } catch {
+        return actual.close(); // sin respuesta de Supabase: se reintenta
+      }
+      if (ws !== actual || actual.readyState !== WebSocket.OPEN) return;
+      if (!acceso) return void sesionTerminada();
+    }
     const g = leer();
-    actual.send(JSON.stringify({ t: 'hola', nombre, id: g?.id, token: g?.token } satisfies MensajeCliente));
+    actual.send(JSON.stringify({ t: 'hola', ...pedido, id: g?.id, token: g?.token, acceso } satisfies MensajeCliente));
   };
   actual.onmessage = (e) => {
     const m: MensajeServidor = JSON.parse(e.data);
     if (m.t === 'sesion') {
       intentos = 0;
+      pedido = conCuenta ? {} : { nombre: m.nombre };
       try {
-        localStorage.setItem(CLAVE, JSON.stringify({ id: m.id, token: m.token, nombre: m.nombre }));
+        // con una cuenta, el invitado de este navegador ya no se usa
+        if (conCuenta) localStorage.removeItem(CLAVE);
+        else localStorage.setItem(CLAVE, JSON.stringify({ id: m.id, token: m.token, nombre: m.nombre }));
       } catch { /* sin almacenamiento, la identidad dura lo que dure la pestaña */ }
-      cambiar({ red: 'lista', nombre: m.nombre });
-      if (pendiente) actual.send(JSON.stringify(pendiente));
+      cambiar({ red: 'lista', id: m.id, nombre: m.nombre, foto: m.foto, porConfirmar: m.porConfirmar, herencia: null });
+      if (pendiente && !m.porConfirmar) actual.send(JSON.stringify(pendiente));
       pendiente = null;
     } else if (m.t === 'sala') {
       cambiar({ sala: m.sala });
+    } else if (m.t === 'heredar') {
+      cambiar({ herencia: { nombre: m.nombre, partidas: m.partidas } });
     } else {
       mostrarError(m.mensaje);
       if (estado.red === 'conectando') {
@@ -66,9 +99,10 @@ function abrir(nombre: string) {
     }
   };
   actual.onclose = (e) => {
-    if (e.code === 4001) return cambiar({ red: 'reemplazada' });
+    if (e.code === CIERRE.reemplazada) return cambiar({ red: 'reemplazada' });
+    if (e.code === CIERRE.sesionNoValida) return void sesionTerminada();
     cambiar({ red: 'conectando' });
-    reintento = window.setTimeout(() => abrir(nombre), Math.min(8000, 500 * 2 ** intentos++));
+    reintento = window.setTimeout(() => abrir(pedido), Math.min(8000, 500 * 2 ** intentos++));
   };
 }
 
@@ -84,13 +118,73 @@ export function enviar(m: MensajeCliente) {
 export function entrar(nombre: string, m: MensajeCliente) {
   if (estado.red === 'lista' && estado.nombre === nombre) return enviar(m);
   pendiente = m;
-  abrir(nombre);
+  abrir({ nombre });
 }
 
-export const reconectar = () => abrir(estado.nombre);
+export function reconectar() {
+  // si en otra pestaña se entró o salió de la cuenta, esta parte de nuevo
+  if (haySesion() !== (estado.cuenta === 'activa')) return location.reload();
+  abrir(estado.cuenta === 'activa' ? {} : { nombre: estado.nombre });
+}
 
-const guardado = leer();
-if (guardado?.nombre) abrir(guardado.nombre);
+// ---------- Cuenta ----------
+const SESION_TERMINADA = 'Tu sesión terminó. Entra de nuevo con Google.';
+
+export const entrarConGoogle = (invitacion: string) =>
+  irAGoogle(invitacion).catch(() => mostrarError('No se pudo abrir el ingreso con Google. Inténtalo de nuevo.'));
+
+export function responderHerencia(heredar: boolean) {
+  cambiar({ herencia: null });
+  abrir({ heredar });
+}
+
+export const perfilGuardado = ({ nombre, foto, porConfirmar }: Perfil) => cambiar({ nombre, foto, porConfirmar });
+
+export async function cerrarSesion() {
+  cortar();
+  cambiar({ red: 'conectando' });
+  await olvidarCuenta();
+  location.reload();
+}
+
+async function sesionTerminada() {
+  cortar();
+  pendiente = null;
+  cambiar({ red: 'inactiva', cuenta: 'disponible', nombre: '', foto: null, porConfirmar: false, sala: null, herencia: null });
+  mostrarError(SESION_TERMINADA);
+  await olvidarCuenta();
+}
+
+// ---------- Al abrir la página ----------
+function comoInvitado() {
+  const nombre = leer()?.nombre;
+  if (nombre) abrir({ nombre });
+  else cambiar({ red: 'inactiva' });
+}
+
+async function empezar() {
+  if (ingresoFallido) mostrarError('No se completó el ingreso con Google.');
+  const conSesion = haySesion();
+  const teniaSesion = sesionGuardada();
+  if (conSesion) cambiar({ red: 'conectando' });
+  else comoInvitado();
+  for (let espera = 500; ; espera = Math.min(8000, espera * 2)) {
+    try {
+      const hay = await pedirConfig();
+      const activa = !!hay && conSesion && !!(await tokenVigente());
+      cambiar({ cuenta: activa ? 'activa' : hay ? 'disponible' : 'no', ...(activa && { nombre: '' }) });
+      if (activa) abrir({});
+      else if (conSesion) {
+        if (hay) mostrarError(teniaSesion ? SESION_TERMINADA : 'No se completó el ingreso con Google.');
+        comoInvitado();
+      }
+      return;
+    } catch {
+      await new Promise((ok) => setTimeout(ok, espera));
+    }
+  }
+}
+void empezar();
 
 export const useConexion = () =>
   useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, () => estado);

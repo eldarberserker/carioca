@@ -15,23 +15,36 @@ Abre http://localhost:5173. Para probar con dos jugadores en el mismo equipo usa
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm test` | Reglas, partidas simuladas, servidor WebSocket y SQL |
+| `npm test` | Reglas, partidas simuladas, servidor WebSocket, cuentas, perfil y SQL |
 | `npm run cartas` | Vuelve a generar la baraja en `public/cartas` |
 | `npm run build` y `npm start` | Compila la web y la sirve junto con el juego |
 
 ## Supabase
 
-1. En **SQL Editor**, ejecuta `supabase/migrations/0001_carioca.sql`.
+1. En **SQL Editor**, ejecuta los archivos de `supabase/migrations/` completos y en orden. Se pueden repetir sin perder datos.
 2. En **Project Settings → API Keys**, copia la llave secreta (`sb_secret_...`) en `SUPABASE_SECRET_KEY` del archivo `.env`.
 3. Reinicia el servidor. Debe mostrar `Datos: Supabase`.
 
 Sin la llave el juego funciona igual, pero los datos viven en memoria. La llave secreta solo la usa el servidor; las tablas están cerradas para la llave pública.
 
+### Ingreso con Google
+
+Es opcional: siempre se puede jugar como invitado. El botón aparece cuando el servidor tiene `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY`.
+
+1. Ejecuta todas las migraciones, en orden, antes de publicar: el servidor las necesita también para los invitados. `0003_perfil.sql` crea además el espacio `fotos` en Storage.
+2. En **Authentication → Providers**, activa Google con el ID y el secreto de cliente de Google Cloud. En Google Cloud, la dirección de retorno es `https://TU_PROYECTO.supabase.co/auth/v1/callback`. El juego no necesita el archivo `client_secret_*.json`.
+3. En **Authentication → URL Configuration**, agrega `http://localhost:5173/` y la dirección de producción, con la barra final.
+4. Copia la llave pública (`sb_publishable_...`) en `SUPABASE_PUBLISHABLE_KEY` y reinicia el servidor.
+
+Solo se aceptan cuentas de Google, aunque el proyecto permita registrarse con correo.
+
+Quien entra confirma su nombre y su foto antes de jugar, y los cambia desde **Editar perfil**. Las fotos se guardan en Storage con un nombre al azar y se pueden leer con su dirección. Para quitar una inapropiada, borra el archivo en **Storage → fotos**: se mostrará la inicial del jugador.
+
 ## Producción
 
 ```bash
 docker build -t carioca .
-docker run -p 3001:3001 -e SUPABASE_URL=... -e SUPABASE_SECRET_KEY=... carioca
+docker run -p 3001:3001 -e SUPABASE_URL=... -e SUPABASE_SECRET_KEY=... -e SUPABASE_PUBLISHABLE_KEY=... carioca
 ```
 
 El proxy (nginx, Caddy, Traefik) debe permitir WebSocket en `/ws`. En nginx:
@@ -68,7 +81,7 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - `server/`: WebSocket, salas y acceso a Supabase
 - `src/`: interfaz
 - `scripts/generar-cartas.ts` y `scripts/figuras.ts`: dibujan la baraja en SVG (ilustraciones originales)
-- `supabase/`: migración y `config.toml`
+- `supabase/`: migraciones y `config.toml`
 - `openspec/`: specs de lo que hace el juego hoy y cambios propuestos
 
 ## Cambios con OpenSpec

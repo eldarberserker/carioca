@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode } from 'react';
 import { armarGrupo, esComodin, ladosPosibles, nombreCarta, nombreFigura, TAMANO } from '../shared/reglas.ts';
 import type { Carta, Evento, Grupo, Lado, VistaJuego, VistaSala } from '../shared/tipos.ts';
+import { Avatar } from './Avatar.tsx';
 import { ImagenCarta, precargar, Reverso } from './Carta.tsx';
 import { enviar, mostrarError } from './conexion.ts';
 import { Puntajes, Resumen } from './Puntajes.tsx';
@@ -189,7 +190,7 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
           return (
             <article key={j.id} data-zona={`jugador:${j.id}`} className={`rival ${j.id === juego.turno ? 'activo' : ''} ${j.abandono ? 'fuera' : ''}`}>
               <header>
-                <h2>{j.nombre}{miembro?.bot && <small> bot</small>}</h2>
+                <h2 className="con-avatar"><Avatar id={j.id} nombre={j.nombre} foto={miembro?.foto} /><span>{j.nombre}{miembro?.bot && <small> bot</small>}</span></h2>
                 <small>{j.abandono ? 'Se fue' : !miembro?.conectado ? 'Sin conexión' : `${j.puntos} puntos`}</small>
               </header>
               {!j.abandono && (
@@ -218,7 +219,7 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
       </section>
 
       <section className={`mi-lado ${miTurno ? 'activo' : ''}`} aria-label="Tus cartas">
-        <p className="estado" role="status">{estado}<small>{yoJugador.puntos} puntos</small></p>
+        <p className="estado" role="status"><span className="con-avatar"><Avatar id={yo} nombre={yoJugador.nombre} foto={sala.miembros.find((m) => m.id === yo)?.foto} />{estado}</span><small>{yoJugador.puntos} puntos</small></p>
         {gruposDe(yo)}
         {!yoJugador.bajado && (
           <div className="huecos">

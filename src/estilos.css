@@ -59,6 +59,12 @@ tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparen
 .cinta { bottom: 16px; background: var(--oro); color: var(--tinta); }
 .aviso-central { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; text-align: center; }
 
+/* foto o inicial del jugador; su tamaño sigue al texto que acompaña */
+.avatar { --lado: 1.75em; flex: none; display: inline-grid; place-items: center; width: var(--lado); height: var(--lado); border-radius: 50%; overflow: hidden; color: #fff; font-weight: 700; line-height: 1; user-select: none; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.con-avatar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.con-avatar > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
 /* ---------- Inicio ---------- */
 .inicio { max-width: 1040px; margin: auto; padding: 40px 24px 64px; display: grid; gap: 40px 64px; grid-template-columns: 1fr minmax(320px, 400px); align-items: center; }
 .portada { display: grid; gap: 12px; justify-items: center; text-align: center; }
@@ -72,8 +78,28 @@ tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparen
 .unirse { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
 .unirse input { letter-spacing: .12em; }
 .unirse .boton { min-height: 48px; }
+.google { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--panel-borde); }
+.google .boton { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; border-color: #7f9a9b; }
+.google .boton:hover { background: #e8f0ef; }
+.google .nota { text-align: center; }
+.sesion { display: flex; align-items: center; gap: 12px; }
+.sesion > .avatar { font-size: 1.6rem; }
+.sesion > b { font-size: 1.2rem; min-width: 0; overflow-wrap: anywhere; }
+.sesion > .boton { margin-left: auto; }
 .ranking { grid-column: 1 / -1; display: grid; gap: 12px; }
 .ranking p { color: var(--tenue); }
+
+/* ---------- Perfil ---------- */
+.perfil { max-width: 480px; margin: auto; padding: 24px 24px 64px; display: grid; gap: 16px; }
+.perfil > .boton { justify-self: start; }
+.perfil .panel { display: grid; gap: 24px; }
+.elegir-foto { display: flex; align-items: center; gap: 20px; }
+.elegir-foto .avatar { font-size: 3.4rem; }
+.elegir-foto > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.elegir-foto .nota { flex-basis: 100%; }
+.elegir-foto label { position: relative; display: inline-flex; align-items: center; cursor: pointer; overflow: hidden; }
+.elegir-foto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.elegir-foto label:focus-within { outline: 3px solid var(--mesa); outline-offset: 2px; }
 
 /* ---------- Crear ---------- */
 .crear, .lobby { max-width: 620px; margin: auto; padding: 24px 24px 64px; display: grid; gap: 16px; }
@@ -104,7 +130,7 @@ details ol { list-style: decimal; padding: 8px 0 0 28px; }
 .invitar { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .codigo { font-size: clamp(3.2rem, 16vw, 5.5rem); font-weight: 800; letter-spacing: .1em; margin-right: -.1em; line-height: 1; color: var(--oro); user-select: all; }
 .lobby .panel { display: grid; gap: 18px; justify-items: stretch; }
-.miembros li { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--panel-borde); font-weight: 600; font-size: 1.1rem; }
+.miembros li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--panel-borde); font-weight: 600; font-size: 1.1rem; }
 .miembros small { font-weight: 400; color: var(--tinta-suave); }
 .miembros .ausente { opacity: .6; }
 .resumen-config { display: flex; gap: 18px; align-items: center; font-size: .95rem; color: var(--tinta-suave); --carta: 38px; }
@@ -120,7 +146,7 @@ details ol { list-style: decimal; padding: 8px 0 0 28px; }
 .rival { min-width: 190px; max-width: 100%; padding: 10px 14px 12px; border-radius: 12px; border: 2px solid var(--borde); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
 .rival.activo { border-color: var(--oro); background: #ffffff12; }
 .rival.fuera { opacity: .5; }
-.rival > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
+.rival > header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 16px; }
 .rival h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
 .rival h2 small { font-weight: 400; }
 .rival small { color: var(--tenue); white-space: nowrap; }
@@ -153,7 +179,7 @@ details ol { list-style: decimal; padding: 8px 0 0 28px; }
 .mi-lado { position: sticky; bottom: 0; background: var(--mesa-honda); border-top: 3px solid var(--borde); padding: 10px 16px max(12px, env(safe-area-inset-bottom)); display: grid; gap: 10px; }
 .mi-lado.activo { border-top-color: var(--oro); }
 .mi-lado > * { width: 100%; max-width: 1100px; margin-inline: auto; }
-.estado { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; font-size: 1.05rem; }
+.estado { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; font-size: 1.05rem; }
 .estado small { color: var(--tenue); font-weight: 400; white-space: nowrap; }
 .huecos { display: flex; flex-wrap: wrap; gap: 8px; }
 .hueco { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; border: 1.5px dashed var(--borde); --mini: 40px; }
