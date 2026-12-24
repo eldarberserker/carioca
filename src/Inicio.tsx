@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { TEMA_POR_DEFECTO } from '../shared/tipos.ts';
 import type { FilaRanking } from '../shared/tipos.ts';
 import { Avatar } from './Avatar.tsx';
 import { cerrarSesion, entrar, entrarConGoogle, mostrarError, useConexion } from './conexion.ts';
 import { Crear } from './Crear.tsx';
 import { Perfil } from './Perfil.tsx';
+import { rutaArchivo } from './rutas.ts';
 
 export function Inicio() {
   const { id, nombre: guardado, foto, red, cuenta } = useConexion();
@@ -33,7 +35,7 @@ export function Inicio() {
     <main className="inicio">
       <header className="portada">
         <div className="abanico" aria-hidden="true">
-          {['P12', 'P13', 'P1', 'P2', 'comodin-1'].map((c) => <img key={c} src={`/cartas/${c}.svg`} alt="" />)}
+          {['P12', 'P13', 'P1', 'P2', 'comodin-1'].map((c) => <img key={c} src={rutaArchivo(TEMA_POR_DEFECTO, c)} alt="" />)}
         </div>
         <h1>Carioca</h1>
         <p>Junta tríos y escalas, bájate y quédate sin cartas antes que el resto.</p>

@@ -48,9 +48,12 @@ export class Salas {
   private salas = new Map<string, Sala>();
   private deJugador = new Map<string, Sala>();
   private datos: Datos;
+  private temas: () => string[];
 
-  constructor(datos: Datos) {
+  /** temas: los ids de los diseños de cartas disponibles */
+  constructor(datos: Datos, temas: () => string[]) {
     this.datos = datos;
+    this.temas = temas;
   }
 
   /** Al (re)conectarse, el jugador vuelve a la sala donde estaba. */
@@ -143,7 +146,7 @@ export class Salas {
 
   private crear(s: Sesion, propuesta: unknown) {
     if (this.deJugador.has(s.id)) throw new ErrorJuego('Ya estás en una sala.');
-    const config = validarConfig(propuesta);
+    const config = validarConfig(propuesta, this.temas());
     if (!config) throw new ErrorJuego('La configuración no es válida.');
     let codigo: string;
     do codigo = Array.from({ length: 5 }, () => LETRAS[azar(LETRAS.length)]).join('');

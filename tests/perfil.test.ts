@@ -155,7 +155,7 @@ test('acceso: exige una sesión válida y estar fuera de una sala', async () => 
 });
 
 test('salas: una cuenta sin confirmar no entra, y los demás ven la foto', () => {
-  const salas = new Salas(enMemoria());
+  const salas = new Salas(enMemoria(), () => [CONFIG_INICIAL.tema]);
   const recibidos = new Map<string, MensajeServidor>();
   const sesion = (id: string, extra: Partial<Sesion> = {}): Sesion => ({ id, nombre: id, enviar: (m) => void recibidos.set(id, m), ...extra });
   const nueva = sesion('nueva', { porConfirmar: true });

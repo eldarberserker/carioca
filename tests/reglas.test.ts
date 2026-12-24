@@ -87,15 +87,23 @@ test('rondas y capacidad', () => {
   }
 });
 
+const TEMAS = [CONFIG_INICIAL.tema, 'gatos'];
 test('configuración inválida se rechaza', () => {
-  assert.ok(validarConfig(CONFIG_INICIAL));
-  assert.equal(validarConfig({ ...CONFIG_INICIAL, colores: ['rojo', 'rojo'] }), null);
-  assert.equal(validarConfig({ ...CONFIG_INICIAL, colores: ['rojo', 'toString'] }), null);
-  assert.equal(validarConfig({ ...CONFIG_INICIAL, barajas: 4 }), null);
-  assert.ok(validarConfig({ ...CONFIG_INICIAL, barajas: 3, colores: ['negro', 'verde', 'gris'] }));
-  assert.equal(validarConfig({ ...CONFIG_INICIAL, barajas: 5, colores: ['negro', 'verde', 'gris', 'azul', 'rojo'] }), null);
-  assert.equal(validarConfig({ ...CONFIG_INICIAL, bots: 4 }), null);
-  assert.equal(validarConfig(null), null);
+  assert.ok(validarConfig(CONFIG_INICIAL, TEMAS));
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, colores: ['rojo', 'rojo'] }, TEMAS), null);
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, colores: ['rojo', 'toString'] }, TEMAS), null);
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, barajas: 4 }, TEMAS), null);
+  assert.ok(validarConfig({ ...CONFIG_INICIAL, barajas: 3, colores: ['negro', 'verde', 'gris'] }, TEMAS));
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, barajas: 5, colores: ['negro', 'verde', 'gris', 'azul', 'rojo'] }, TEMAS), null);
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, bots: 4 }, TEMAS), null);
+  assert.equal(validarConfig(null, TEMAS), null);
+});
+
+test('tema de las cartas: uno disponible, o el de por defecto si falta', () => {
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, tema: 'gatos' }, TEMAS)?.tema, 'gatos');
+  for (const tema of ['piratas', '../x', '', 3, ['gatos']]) assert.equal(validarConfig({ ...CONFIG_INICIAL, tema }, TEMAS), null);
+  const { tema: _, ...anterior } = CONFIG_INICIAL;
+  assert.equal(validarConfig(anterior, TEMAS)?.tema, CONFIG_INICIAL.tema);
 });
 
 test('un turno: orden de las jugadas y restricciones', () => {

@@ -3,6 +3,8 @@ import { maxJugadores, nombreFigura, rondasDe } from '../shared/reglas.ts';
 import { COLORES, CONFIG_INICIAL } from '../shared/tipos.ts';
 import type { Color, Config } from '../shared/tipos.ts';
 import { entrar, useConexion } from './conexion.ts';
+import { rutaArchivo, rutaReverso } from './rutas.ts';
+import { useTemas } from './temas.ts';
 
 function Opciones<T extends string | number>({ titulo, valor, opciones, cambiar }: {
   titulo: string; valor: T; opciones: [T, string][]; cambiar: (v: T) => void;
@@ -22,9 +24,13 @@ function Opciones<T extends string | number>({ titulo, valor, opciones, cambiar 
   );
 }
 
+/** Cartas de la vista previa de cada diseño. */
+const MUESTRA = ['T11', 'C12', 'P13', 'comodin-1'];
+
 export function Crear({ nombre, volver }: { nombre: string; volver: () => void }) {
   const [c, setC] = useState<Config>(CONFIG_INICIAL);
   const { red } = useConexion();
+  const temas = useTemas();
   const poner = (x: Partial<Config>) => setC({ ...c, ...x });
   const nombres = Object.keys(COLORES) as Color[];
 
@@ -54,6 +60,25 @@ export function Crear({ nombre, volver }: { nombre: string; volver: () => void }
           {' '}Para sumar al ranking deben jugar al menos dos personas.
         </p>}
 
+        <fieldset className="temas">
+          <legend>Diseño de las cartas</legend>
+          {temas === 'falla' ? <p className="nota" role="status">No se pudieron cargar los diseños. Jugarás con el de siempre.</p>
+            : !temas ? <p className="nota">Cargando…</p>
+            : (
+              <div>
+                {temas.map((t) => (
+                  <label key={t.id}>
+                    <input type="radio" name="tema" checked={t.id === c.tema} onChange={() => poner({ tema: t.id })} />
+                    <span>
+                      <span aria-hidden="true">{MUESTRA.map((a) => <img key={a} src={rutaArchivo(t.id, a)} alt="" />)}</span>
+                      {t.nombre}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+        </fieldset>
+
         <fieldset className="colores">
           <legend>Color de los reversos</legend>
           {c.colores.map((elegido, i) => (
@@ -62,7 +87,7 @@ export function Crear({ nombre, volver }: { nombre: string; volver: () => void }
               {nombres.map((n) => (
                 <label key={n} title={COLORES[n].nombre}>
                   <input type="radio" name={`baraja-${i}`} checked={n === elegido} onChange={() => elegirColor(i, n)} />
-                  <img src={`/cartas/reverso-${n}.svg`} alt={COLORES[n].nombre} />
+                  <img src={rutaReverso(n)} alt={COLORES[n].nombre} />
                 </label>
               ))}
             </div>

@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { after, before, test } from 'node:test';
 import { WebSocket } from 'ws';
-import { CONFIG_INICIAL } from '../shared/tipos.ts';
-import type { MensajeCliente, MensajeServidor, VistaSala } from '../shared/tipos.ts';
+import { CONFIG_INICIAL, TEMA_POR_DEFECTO } from '../shared/tipos.ts';
+import type { MensajeCliente, MensajeServidor, TemaCartas, VistaSala } from '../shared/tipos.ts';
 
 const PORT = '3917';
 let servidor: ReturnType<typeof spawn>;
 
 before(async () => {
   servidor = spawn(process.execPath, ['server/index.ts'], {
-    env: { PATH: process.env.PATH, PORT, ESPERA_DESCONECTADO_MS: '150', ESPERA_BOT_MS: '1' }, stdio: ['ignore', 'pipe', 'inherit'],
+    env: { PATH: process.env.PATH, PORT, CARPETA_TEMAS: 'public/temas', ESPERA_DESCONECTADO_MS: '150', ESPERA_BOT_MS: '1' }, stdio: ['ignore', 'pipe', 'inherit'],
   });
   await new Promise<void>((ok) => servidor.stdout!.on('data', (d) => String(d).includes('escuchando') && ok()));
 });
@@ -134,4 +134,19 @@ test('mensajes basura no botan el servidor', async () => {
   assert.ok(!JSON.stringify(c.recibidos).includes('Algo falló'));
   assert.ok((await fetch(`http://localhost:${PORT}/api/ranking`)).ok);
   c.ws.close();
+});
+
+test('temas: se listan, se eligen y uno inexistente se rechaza', async () => {
+  const temas = await (await fetch(`http://localhost:${PORT}/api/temas`)).json() as TemaCartas[];
+  assert.equal(temas[0].id, TEMA_POR_DEFECTO);
+  const a = new Cliente();
+  await a.hola('Ana');
+  a.enviar({ t: 'crear', config: { ...CONFIG_INICIAL, tema: 'no-existe' } });
+  await a.hasta(() => a.recibidos.find((m) => m.t === 'error' && /configuración no es válida/.test(m.mensaje)));
+  assert.equal(a.sala, null);
+  const { id } = temas.at(-1)!;
+  a.enviar({ t: 'crear', config: { ...CONFIG_INICIAL, tema: id } });
+  assert.equal((await a.hasta(() => a.sala)).config.tema, id);
+  a.enviar({ t: 'salir' });
+  a.ws.close();
 });

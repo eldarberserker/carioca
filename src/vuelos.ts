@@ -1,6 +1,7 @@
 // Anima las cartas que se mueven por la mesa cuando llega una jugada.
 import { useLayoutEffect, useRef } from 'react';
 import type { Color, Evento } from '../shared/tipos.ts';
+import { rutaCarta, rutaReverso } from './rutas.ts';
 
 const zona = (n: string) => document.querySelector<HTMLElement>(`[data-zona="${CSS.escape(n)}"]`);
 /** la mano propia o el panel de otro jugador */
@@ -23,7 +24,7 @@ function volar(desde: HTMLElement | null, hasta: HTMLElement | null, src: string
   ).finished.finally(() => img.remove());
 }
 
-export function useVuelos(eventos: Evento[], yo: string, colores: Color[]) {
+export function useVuelos(eventos: Evento[], yo: string, tema: string, colores: Color[]) {
   const visto = useRef<number | null>(null);
   useLayoutEffect(() => {
     const ultimo = eventos.at(-1)?.n ?? 0;
@@ -32,12 +33,12 @@ export function useVuelos(eventos: Evento[], yo: string, colores: Color[]) {
     if (previo === null || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     for (const e of eventos) {
       if (e.n <= previo) continue;
-      const cara = 'carta' in e && e.carta ? `/cartas/${e.carta.palo ? `${e.carta.palo}${e.carta.valor}` : `comodin-${e.carta.id.at(-1)}`}.svg` : '';
-      if (e.tipo === 'robar') volar(zona(e.de), lugarDe(e.jugador, yo), cara || `/cartas/reverso-${colores[e.dorso]}.svg`);
+      const cara = 'carta' in e && e.carta ? rutaCarta(tema, e.carta) : '';
+      if (e.tipo === 'robar') volar(zona(e.de), lugarDe(e.jugador, yo), cara || rutaReverso(colores[e.dorso]));
       // lo propio ya se movió con el dedo o el mouse: solo se anima lo de los demás
       if (e.jugador === yo) continue;
       if (e.tipo === 'descartar') volar(lugarDe(e.jugador, yo), zona('descarte'), cara);
       if (e.tipo === 'agregar') volar(lugarDe(e.jugador, yo), zona(`grupo:${e.grupo}`), cara);
     }
-  }, [eventos, yo, colores]);
+  }, [eventos, yo, tema, colores]);
 }

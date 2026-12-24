@@ -1,5 +1,5 @@
 // Reglas puras del Carioca. Las usan el servidor (para validar) y la web (para guiar).
-import { COLORES } from './tipos.ts';
+import { COLORES, TEMA_POR_DEFECTO } from './tipos.ts';
 import type { Carta, Color, Config, Figura, Grupo, Lado, Palo, TipoGrupo } from './tipos.ts';
 
 export const PALOS: Palo[] = ['P', 'C', 'D', 'T'];
@@ -7,6 +7,9 @@ export const TAMANO: Record<TipoGrupo, number> = { T: 3, E: 4, R: 13 };
 export const COMODINES_POR_BARAJA = 2;
 
 export const esComodin = (c: Carta) => c.valor === 0;
+
+/** Nombre del archivo de una carta, sin extensión: igual en todos los temas. */
+export const archivoDe = (c: Carta) => (esComodin(c) ? `comodin-${c.id.at(-1)}` : `${c.palo}${c.valor}`);
 
 /** Valor siguiente en una escala que da la vuelta: K → A → 2 */
 const avanzar = (valor: number, pasos: number) => ((((valor - 1 + pasos) % 13) + 13) % 13) + 1;
@@ -50,14 +53,17 @@ export const cartasDeFigura = (f: Figura) => f.reduce((s, t) => s + TAMANO[t], 0
 /** Dos jugadores por baraja, contando los bots. */
 export const maxJugadores = (config: Pick<Config, 'barajas'>) => config.barajas * 2;
 
-/** Devuelve una configuración limpia, o null si no es válida. */
-export function validarConfig(c: unknown): Config | null {
+/** Devuelve una configuración limpia, o null si no es válida. `temas`: los ids disponibles. */
+export function validarConfig(c: unknown, temas: string[]): Config | null {
   if (!c || typeof c !== 'object') return null;
   const x = c as Config;
   if (x.cartas !== 12 && x.cartas !== 16) return null;
   if (x.barajas !== 2 && x.barajas !== 3 && x.barajas !== 4) return null;
   if (![0, 1, 2, 3].includes(x.bots)) return null;
   if (!['3E', '4T', 'ambas'].includes(x.rondaDoce)) return null;
+  // una pestaña abierta con una versión anterior no envía el tema
+  const tema = x.tema ?? TEMA_POR_DEFECTO;
+  if (!temas.includes(tema)) return null;
   if (!Array.isArray(x.colores) || x.colores.length !== x.barajas) return null;
   if (!x.colores.every((k: Color) => typeof k === 'string' && Object.hasOwn(COLORES, k))) return null;
   if (new Set(x.colores).size !== x.colores.length) return null;
@@ -65,6 +71,7 @@ export function validarConfig(c: unknown): Config | null {
     cartas: x.cartas,
     barajas: x.barajas,
     bots: x.bots,
+    tema,
     colores: [...x.colores],
     rondaDoce: x.rondaDoce,
     bajarsePrimeraVuelta: x.bajarsePrimeraVuelta === true,

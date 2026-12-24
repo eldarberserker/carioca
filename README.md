@@ -15,9 +15,30 @@ Abre http://localhost:5173. Para probar con dos jugadores en el mismo equipo usa
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm test` | Reglas, partidas simuladas, servidor WebSocket, cuentas, perfil y SQL |
-| `npm run cartas` | Vuelve a generar la baraja en `public/cartas` |
+| `npm test` | Reglas, partidas simuladas, servidor WebSocket, temas, cuentas, perfil y SQL |
+| `npm run cartas` | Vuelve a dibujar los temas incluidos en `public/temas` y los reversos en `public/reversos` |
 | `npm run build` y `npm start` | Compila la web y la sirve junto con el juego |
+
+## Temas de cartas
+
+Quien crea la partida elige el diseño de las cartas. Cada carpeta de `public/temas/` es un tema, y basta con agregar una para que aparezca entre las opciones:
+
+```
+public/temas/mi-tema/
+  P1.svg … P13.svg     picas, de as (1) a K (13)
+  C1.svg … C13.svg     corazones
+  D1.svg … D13.svg     diamantes
+  T1.svg … T13.svg     tréboles
+  comodin-1.svg, comodin-2.svg
+  tema.json            opcional: { "nombre": "Mi tema" }
+```
+
+- El nombre de la carpeta solo puede tener minúsculas sin tilde, números y guiones. Sin `tema.json`, el tema se llama como su carpeta.
+- Las cartas son SVG de proporción 5:7 (las incluidas miden 250 × 350). Los reversos son comunes a todos los temas.
+- Si falta una carta, el tema no se ofrece y el servidor avisa cuál es.
+- Con `npm run dev`, recarga la página para verlo. En producción, vuelve a compilar y reinicia el servidor.
+
+`npm run cartas` no toca los temas agregados a mano.
 
 ## Supabase
 
@@ -80,7 +101,8 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - `shared/`: tipos, reglas y motor de la partida
 - `server/`: WebSocket, salas y acceso a Supabase
 - `src/`: interfaz
-- `scripts/generar-cartas.ts` y `scripts/figuras.ts`: dibujan la baraja en SVG (ilustraciones originales)
+- `public/temas/`: un diseño de cartas por carpeta
+- `scripts/generar-cartas.ts`, `scripts/dibujo.ts` y `scripts/temas/`: dibujan en SVG los temas incluidos (ilustraciones originales)
 - `supabase/`: migraciones y `config.toml`
 - `openspec/`: specs de lo que hace el juego hoy y cambios propuestos
 

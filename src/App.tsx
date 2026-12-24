@@ -4,6 +4,7 @@ import { Inicio } from './Inicio.tsx';
 import { Lobby } from './Lobby.tsx';
 import { Dialogo, Mesa } from './Mesa.tsx';
 import { Perfil } from './Perfil.tsx';
+import { Tema } from './temas.ts';
 
 export function App() {
   const { red, sala, error, herencia, porConfirmar } = useConexion();
@@ -30,7 +31,7 @@ export function App() {
   }
   return (
     <>
-      {sala?.juego ? <Mesa sala={sala} juego={sala.juego} /> : sala ? <Lobby sala={sala} /> : porConfirmar ? <Perfil volver={() => {}} /> : <Inicio />}
+      {sala?.juego ? <Tema value={sala.config.tema}><Mesa sala={sala} juego={sala.juego} /></Tema> : sala ? <Lobby sala={sala} /> : porConfirmar ? <Perfil volver={() => {}} /> : <Inicio />}
       {sala && red === 'conectando' && <p className="cinta" role="status">Se perdió la conexión. Reintentando…</p>}
       {herencia && (
         <Dialogo>

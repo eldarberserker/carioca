@@ -39,11 +39,20 @@ export interface Grupo {
   palo: Palo | null;
 }
 
+/** Un diseño de cartas: el id es el nombre de su carpeta. */
+export interface TemaCartas {
+  id: string;
+  nombre: string;
+}
+export const TEMA_POR_DEFECTO = 'senor-de-los-anillos';
+
 export interface Config {
   cartas: 12 | 16;
   barajas: 2 | 3 | 4;
   /** jugadores automáticos que se suman a la sala */
   bots: 0 | 1 | 2 | 3;
+  /** id del diseño de las cartas */
+  tema: string;
   /** un color de reverso por baraja */
   colores: Color[];
   /** penúltima ronda en la modalidad de 12 cartas */
@@ -57,6 +66,7 @@ export const CONFIG_INICIAL: Config = {
   cartas: 12,
   barajas: 2,
   bots: 0,
+  tema: TEMA_POR_DEFECTO,
   colores: ['negro', 'verde'],
   rondaDoce: '3E',
   bajarsePrimeraVuelta: true,
