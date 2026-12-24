@@ -150,7 +150,9 @@ details ol { list-style: decimal; padding: 8px 0 0 28px; }
 .barra h1 { font-size: 1.35rem; }
 .barra span { margin-right: auto; color: var(--tenue); }
 .rivales { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 16px; justify-content: center; align-content: start; }
-.rival { min-width: 190px; max-width: 100%; padding: 10px 14px 12px; border-radius: 12px; border: 2px solid var(--borde); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.rival { min-width: 190px; max-width: 100%; padding: 10px 14px 12px; border-radius: 12px; border: 2px solid var(--borde); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; align-content: start; }
+.rival > .avatar { font-size: 1.05rem; }
+.rival > :not(.avatar, header) { grid-column: 1 / -1; }
 .rival.activo { border-color: var(--oro); background: #ffffff12; }
 .rival.fuera { opacity: .5; }
 .rival > header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 16px; }
@@ -226,6 +228,15 @@ tfoot { border-top: 2px solid currentColor; font-weight: 800; }
 .resultado .tira { flex-wrap: wrap; padding-left: calc(var(--mini) * .52); row-gap: 4px; }
 .resultado .tira > * { margin-left: calc(var(--mini) * -.52); }
 
+/* con espacio de sobra, la foto se ve grande al lado del nombre y las cartas */
+@media (min-width: 1200px) {
+  .rival { column-gap: 14px; }
+  .rival > .avatar { --lado: 64px; font-size: 1.6rem; grid-row: 1 / span 2; }
+  .rival > .mano-rival { grid-column: 2; }
+  .rival.fuera > header { grid-row: 1 / span 2; }
+  .estado .avatar { --lado: 52px; font-size: 1.3rem; }
+  .miembros .avatar { --lado: 48px; }
+}
 @media (max-width: 980px) {
   .inicio { grid-template-columns: minmax(0, 480px); justify-content: center; }
 }
