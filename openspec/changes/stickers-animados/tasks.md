@@ -2,9 +2,9 @@
 
 ## 1. Dibujos
 
-- [ ] 1.1 Crear el generador `scripts/generar-stickers.ts` y el comando `npm run stickers`, con un mensaje claro si falta `rsvg-convert` o `ffmpeg`. Verificar con "hola", "lengua" y "enojo" que escribe un GIF en bucle y un PNG de 200 × 200 px en `public/stickers/`
-- [ ] 1.2 Dibujar los otros 9 stickers. Verificar en una hoja, sobre la mesa oscura y sobre un panel claro, que se entienden y no muestran recuadro, y mostrarla para su aprobación
-- [ ] 1.3 Crear `shared/stickers.ts` con el identificador y el nombre de cada uno. Verificar en `tests/stickers.test.ts` que cada sticker tiene su GIF y su PNG, y que ningún GIF supera 120 KB
+- [ ] 1.1 Llevar `referencia/dibujos.ts` a `scripts/`, crear el generador y el comando `npm run stickers`, con un mensaje claro si falta `rsvg-convert` o `ffmpeg`. Verificar que escribe los 15 GIF en bucle y sus 15 PNG, de 200 × 200 px, en `public/stickers/`
+- [ ] 1.2 Aplicar los ajustes que se pidan al revisar la muestra. Verificar en una hoja, a 200 y a 64 px, sobre la mesa oscura y sobre un panel claro, que coinciden con `fichas.md` y que cada PNG fijo se entiende sin movimiento
+- [ ] 1.3 Crear `shared/stickers.ts` con el identificador, el nombre y el grupo de cada uno. Verificar en `tests/stickers.test.ts` que cada sticker tiene su GIF y su PNG, y que ningún GIF supera 120 KB
 - [ ] 1.4 Documentar en el `README.md` el comando, sus herramientas y cómo agregar un sticker
 
 ## 2. Servidor

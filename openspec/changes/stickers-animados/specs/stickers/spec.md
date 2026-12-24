@@ -7,21 +7,25 @@ Define los stickers animados con que los jugadores de una sala se saludan, se fe
 ## ADDED Requirements
 
 ### Requirement: Stickers incluidos
-El juego SHALL incluir 12 stickers animados en GIF: hola, chao, aplausos, buena, trofeo, lengua, risa, apúrate, enojo, llanto, sorpresa y dedos cruzados. Los dibujos MUST ser originales. Cada GIF SHALL pesar como máximo 120 KB.
+El juego SHALL incluir 15 stickers animados en GIF: hola, buena suerte, buen juego, me tengo que ir, adiós, ouch, qué suerte, brillante, no puede ser, gracias, ups, en serio, risa, enojado y apúrate. Todos SHALL tener de protagonista a la misma carta con ojos y manos. Los dibujos MUST ser originales y MUST NOT llevar texto. Cada GIF SHALL pesar como máximo 120 KB.
 
 #### Scenario: Fondos distintos
 - **WHEN** un sticker se muestra sobre la mesa oscura o sobre un panel claro
-- **THEN** se distingue completo, sin un recuadro de fondo
+- **THEN** se distingue completo, con su borde blanco y sin un recuadro de fondo
+
+#### Scenario: Tamaño pequeño
+- **WHEN** los stickers se muestran a 64 px
+- **THEN** cada uno se distingue de los demás por su expresión, su pose o su objeto
 
 ### Requirement: Enviar un sticker
-Todo miembro de una sala SHALL poder enviar un sticker en la espera, durante la partida aunque no sea su turno, y en el resumen de la ronda o la partida. Todos los miembros conectados, incluido quien lo envía, SHALL recibirlo.
+Todo miembro de una sala SHALL poder enviar un sticker en cualquier momento: en la espera, durante la partida aunque no sea su turno, y en el resumen de la ronda o la partida. Todos los miembros conectados, incluido quien lo envía, SHALL recibirlo.
 
 #### Scenario: Fuera de turno
-- **WHEN** un jugador envía "lengua" mientras juega otro
+- **WHEN** un jugador envía "Risa" mientras juega otro
 - **THEN** todos en la sala ven el sticker junto a quien lo envió y el turno no cambia
 
 #### Scenario: Felicitar al terminar
-- **WHEN** termina la ronda y un jugador envía "aplausos" desde el resumen
+- **WHEN** termina la ronda y un jugador envía "¡Buen juego!" desde el resumen
 - **THEN** los demás lo ven en su resumen, junto al nombre de quien lo envió
 
 #### Scenario: Otra sala
@@ -62,11 +66,11 @@ La web SHALL mostrar cada sticker junto a quien lo envió durante unos 3,5 segun
 - **THEN** el botón para agregarla sigue funcionando
 
 ### Requirement: Elegir un sticker
-La web SHALL ofrecer un botón que abre un panel con todos los stickers. Al elegir uno SHALL enviarlo y cerrar el panel. El panel SHALL poder usarse con teclado y en pantallas desde 320 px, con opciones de al menos 44 px, y MUST NOT descargar los GIF antes de abrirse.
+La web SHALL ofrecer un botón que abre un panel con todos los stickers, agrupados y con su nombre. Al elegir uno SHALL enviarlo y cerrar el panel. El panel SHALL poder usarse con teclado y en pantallas desde 320 px, con opciones de al menos 44 px, y MUST NOT descargar los GIF antes de abrirse.
 
 #### Scenario: Teléfono
 - **WHEN** se abre el panel en una pantalla de 320 px de ancho
-- **THEN** se ven los 12 stickers sin que la página se desplace hacia los lados
+- **THEN** se puede llegar a los 15 stickers sin que la página se desplace hacia los lados
 
 #### Scenario: Pausa entre envíos
 - **WHEN** el jugador acaba de enviar un sticker

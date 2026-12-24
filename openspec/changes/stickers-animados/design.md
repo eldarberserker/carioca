@@ -6,7 +6,7 @@ El servidor envía a cada miembro la sala completa después de cada cambio, y en
 
 El resumen de la ronda es una ventana modal que cubre la mesa, justo en el momento en que más se querrá felicitar o burlarse.
 
-Se hicieron tres GIF de prueba (hola, lengua y enojo) de 200 × 200 px, con 24 cuadros a 20 por segundo. Pesan entre 83 y 103 KB y se ven bien sobre el color de la mesa.
+Se dibujó una muestra de los 15 stickers en GIF de 200 × 200 px, con 24 cuadros a 20 por segundo. Cada uno pesa entre 75 y 111 KB, y se distinguen a 64 px sobre fondo claro y oscuro. El código de esa muestra está en `referencia/dibujos.ts`.
 
 ## Goals / Non-Goals
 
@@ -20,6 +20,10 @@ Se hicieron tres GIF de prueba (hola, lengua y enojo) de 200 × 200 px, con 24 c
 - Un chat, o un sistema general de mensajes entre jugadores.
 
 ## Decisions
+
+**El protagonista es una carta de póker con ojos y manos.** Es propia del juego, combina con cualquier tema de cartas y su forma simple se lee en pequeño. Se consideraron un gato, que se confundiría con el tema "Gatos", y un zorro, que no tiene relación con el juego. En "¡Buen juego!" la acompaña una segunda carta, azul.
+
+**Sin texto dentro del dibujo.** Las letras no se leen a 64 px. El nombre de cada sticker va escrito debajo, en el panel.
 
 **GIF, con un contorno blanco alrededor del dibujo.** Es el formato pedido y funciona en cualquier navegador. Un GIF solo admite píxeles visibles o invisibles, sin bordes suaves; el contorno blanco, típico de los stickers, disimula ese borde sobre fondos claros y oscuros. Se consideró el SVG animado, que pesa menos y es más nítido, pero no es el formato pedido ni se puede compartir fuera del juego.
 
@@ -39,7 +43,7 @@ Se hicieron tres GIF de prueba (hola, lengua y enojo) de 200 × 200 px, con 24 c
 
 ## Risks / Trade-offs
 
-- [El panel descarga cerca de 1,1 MB la primera vez] → Solo al abrirlo, y luego quedan guardados en el navegador. Quien no lo abre descarga solo los que recibe.
+- [El panel descarga cerca de 1,4 MB la primera vez] → Solo al abrirlo, y luego quedan guardados en el navegador. Quien no lo abre descarga solo los que recibe.
 - [Las burlas pueden molestar] → Son dibujos sin insultos y con pausa entre envíos. Silenciar a un jugador se puede agregar después.
 - [Un sticker tapa cartas por unos segundos] → Se ubica sobre la foto y deja pasar los toques.
 - [Una pestaña abierta con la versión anterior no conoce el mensaje y mostraría un aviso vacío] → Se resuelve al recargar.

@@ -6,16 +6,16 @@ En la mesa no hay forma de reaccionar a lo que pasa: saludar, felicitar a quien 
 
 ## What Changes
 
-- Un botón abre un panel con 12 stickers animados. Al elegir uno, todos en la sala lo ven unos segundos junto a quien lo envió.
-- Se pueden enviar en la sala de espera, durante la ronda aunque no sea el turno propio, y en el resumen al terminar.
-- Los 12 stickers son dibujos originales, en GIF:
+- Un botón abre un panel con 15 stickers animados. Al elegir uno, todos en la sala lo ven unos segundos junto a quien lo envió.
+- Se pueden enviar en cualquier momento mientras se está en una sala: en la espera, durante la ronda aunque no sea el turno propio, y en el resumen al terminar.
+- El protagonista de todos es el mismo: una carta de póker con ojos y manos. Son dibujos originales, en GIF, sin texto dentro. Su ficha está en `fichas.md`:
 
-  | Para | Stickers |
+  | Grupo | Stickers |
   | --- | --- |
-  | Saludar | "¡Hola!" con una mano, "¡Chao!" con un pañuelo |
-  | Felicitar | Aplausos, "¡Buena!" con un pulgar arriba, un trofeo |
-  | Burlarse | Cara sacando la lengua, cara llorando de la risa, "¡Apúrate!" con un reloj |
-  | Reaccionar | Cara enojada, cara llorando, cara sorprendida, dedos cruzados |
+  | Saludos y despedidas | ¡Hola!, Buena suerte, ¡Buen juego!, Me tengo que ir, ¡Adiós! |
+  | Reacciones a jugadas | ¡Ouch!, ¡Qué suerte!, ¡Brillante!, No puede ser, ¡Gracias! |
+  | Burla amistosa | Ups, ¿En serio?, Risa |
+  | Ritmo y emociones | Enojado, ¡Apúrate! |
 
 - Hay una pausa de 2 segundos entre un sticker y otro, para que nadie llene la pantalla.
 
