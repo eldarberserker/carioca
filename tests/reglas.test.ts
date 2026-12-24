@@ -120,6 +120,12 @@ test('configuración inválida se rechaza', () => {
   assert.equal(validarConfig(null, TEMAS), null);
 });
 
+test('reverso rosado: se acepta sin repetir y no cambia los colores iniciales', () => {
+  assert.deepEqual(validarConfig({ ...CONFIG_INICIAL, colores: ['rosado', 'rojo'] }, TEMAS)?.colores, ['rosado', 'rojo']);
+  assert.equal(validarConfig({ ...CONFIG_INICIAL, colores: ['rosado', 'rosado'] }, TEMAS), null);
+  assert.deepEqual(CONFIG_INICIAL.colores, ['negro', 'verde']);
+});
+
 test('tema de las cartas: uno disponible, o el de por defecto si falta', () => {
   assert.equal(validarConfig({ ...CONFIG_INICIAL, tema: 'gatos' }, TEMAS)?.tema, 'gatos');
   for (const tema of ['piratas', '../x', '', 3, ['gatos']]) assert.equal(validarConfig({ ...CONFIG_INICIAL, tema }, TEMAS), null);

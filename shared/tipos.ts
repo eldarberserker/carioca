@@ -8,6 +8,7 @@ export const COLORES = {
   gris: { nombre: 'Gris', base: '#8b9099', oscuro: '#5c616b', claro: '#ffffff' },
   azul: { nombre: 'Azul', base: '#2a5fc4', oscuro: '#173b85', claro: '#e4edff' },
   rojo: { nombre: 'Rojo', base: '#cc2f3b', oscuro: '#8c1822', claro: '#ffe9e2' },
+  rosado: { nombre: 'Rosado', base: '#f07cae', oscuro: '#b43d76', claro: '#fff0f6' },
 } as const;
 export type Color = keyof typeof COLORES;
 

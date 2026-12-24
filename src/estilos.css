@@ -234,8 +234,8 @@ tfoot { border-top: 2px solid currentColor; font-weight: 800; }
   .inicio { padding: 24px 16px 48px; gap: 28px; }
   .crear, .lobby { padding-inline: 16px; }
   .panel { padding: 18px; }
-  .colores > div { gap: 6px; }
-  .colores > div > span { flex-basis: 66px; }
+  .colores > div { display: grid; grid-template-columns: repeat(8, minmax(0, 44px)); gap: 6px; }
+  .colores > div > span { grid-column: 1 / -1; }
   .barra { padding: 8px 12px; gap: 8px; }
   .barra h1 { font-size: 1.05rem; }
   .barra span { font-size: .85rem; }

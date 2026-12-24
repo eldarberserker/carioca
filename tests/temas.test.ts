@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { abrirTemas, leerTemas } from '../server/temas.ts';
 import { archivoDe, crearBarajas } from '../shared/reglas.ts';
-import { TEMA_POR_DEFECTO } from '../shared/tipos.ts';
+import { COLORES, TEMA_POR_DEFECTO } from '../shared/tipos.ts';
 
 const raiz = mkdtempSync(join(tmpdir(), 'temas-'));
 test.after(() => rmSync(raiz, { recursive: true }));
@@ -64,4 +64,8 @@ test('los cuatro temas incluidos están completos y en orden', () => {
   const incluidos = ['El señor de los anillos', 'Cyberpunk', 'Gatos', 'Tradicional'];
   assert.equal(temas[0], incluidos[0]);
   assert.deepEqual(temas.filter((t) => incluidos.includes(t)), incluidos); // puede haber otros agregados a mano
+});
+
+test('reversos: cada color tiene su imagen', () => {
+  for (const color of Object.keys(COLORES)) assert.ok(existsSync(new URL(`../public/reversos/${color}.svg`, import.meta.url)), color);
 });
