@@ -189,8 +189,9 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
           const miembro = sala.miembros.find((m) => m.id === j.id);
           return (
             <article key={j.id} data-zona={`jugador:${j.id}`} className={`rival ${j.id === juego.turno ? 'activo' : ''} ${j.abandono ? 'fuera' : ''}`}>
+              <Avatar id={j.id} nombre={j.nombre} foto={miembro?.foto} />
               <header>
-                <h2 className="con-avatar"><Avatar id={j.id} nombre={j.nombre} foto={miembro?.foto} /><span>{j.nombre}{miembro?.bot && <small> bot</small>}</span></h2>
+                <h2>{j.nombre}{miembro?.bot && <small> bot</small>}</h2>
                 <small>{j.abandono ? 'Se fue' : !miembro?.conectado ? 'Sin conexión' : `${j.puntos} puntos`}</small>
               </header>
               {!j.abandono && (
