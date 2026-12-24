@@ -1,7 +1,8 @@
 {
   "name": "carioca",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=24"
