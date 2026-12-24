@@ -15,16 +15,19 @@ import { atenderPerfil } from './perfil.ts';
 import { identificar } from './identidad.ts';
 import type { Contexto } from './identidad.ts';
 import type { ContextoPerfil } from './perfil.ts';
+import { abrirTemas } from './temas.ts';
 import { Salas } from './salas.ts';
 import type { Sesion } from './salas.ts';
 
 const PUERTO = Number(process.env.PORT) || 3001;
 const datos = abrirDatos();
-const salas = new Salas(datos);
 const cuentas = configCuentas(process.env);
+const dist = fileURLToPath(new URL('../dist', import.meta.url));
+// CARPETA_TEMAS se usa en desarrollo, donde la web no está compilada
+const temas = abrirTemas(process.env.CARPETA_TEMAS || `${dist}/temas`, !!process.env.CARPETA_TEMAS);
+const salas = new Salas(datos, () => temas().map((t) => t.id));
 
 // ---------- HTTP ----------
-const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const estaticos = existsSync(dist) ? sirv(dist, { single: true, gzip: true }) : null;
 
 let cache: { filas: FilaRanking[]; hasta: number } | null = null;
@@ -38,6 +41,7 @@ const http = createServer(async (req, res) => {
   if (ruta === '/api/salud') return json(200, { ok: true });
   if (ruta === '/api/perfil' || ruta.startsWith('/api/perfil/')) return atenderPerfil(req, res, ruta, contextoPerfil);
   if (ruta === '/api/config') return json(200, { cuentas });
+  if (ruta === '/api/temas') return json(200, temas());
   if (ruta === '/api/ranking') {
     try {
       if (!cache || cache.hasta < Date.now()) cache = { filas: await datos.ranking(), hasta: Date.now() + 5000 };

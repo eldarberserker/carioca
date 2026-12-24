@@ -17,7 +17,7 @@ export function Mesa({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
 
 function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
   const { yo } = sala;
-  const { colores } = sala.config;
+  const { tema, colores } = sala.config;
   const figura = juego.rondas[juego.ronda];
   const nombreDe = (id: string) => (id === yo ? 'Tú' : juego.jugadores.find((j) => j.id === id)?.nombre ?? 'Alguien');
   const yoJugador = juego.jugadores.find((j) => j.id === yo)!;
@@ -32,8 +32,8 @@ function Tablero({ sala, juego }: { sala: VistaSala; juego: VistaJuego }) {
   const [huecos, setHuecos] = useState<string[][]>(() => figura.map(() => []));
   const [panel, setPanel] = useState<'puntajes' | 'salir' | null>(null);
 
-  useVuelos(sala.eventos, yo, colores);
-  useEffect(() => precargar(colores), [colores]);
+  useVuelos(sala.eventos, yo, tema, colores);
+  useEffect(() => precargar(tema, colores), [tema, colores]);
 
   // ---------- Mano: el orden lo decide el jugador, las cartas nuevas van al final ----------
   const porId = useMemo(() => new Map(juego.mano.map((c) => [c.id, c])), [juego.mano]);

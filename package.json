@@ -1,14 +1,15 @@
 {
   "name": "carioca",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "dev": "concurrently -k -n servidor,web -c yellow,cyan \"npm:dev:servidor\" \"npm:dev:web\"",
-    "dev:servidor": "PORT=3001 node --watch --env-file-if-exists=.env server/index.ts",
+    "dev:servidor": "PORT=3001 CARPETA_TEMAS=public/temas node --watch --env-file-if-exists=.env server/index.ts",
     "dev:web": "vite",
     "build": "tsc && vite build",
     "start": "node --env-file-if-exists=.env server/index.ts",

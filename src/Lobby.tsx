@@ -4,13 +4,16 @@ import type { VistaSala } from '../shared/tipos.ts';
 import { Avatar } from './Avatar.tsx';
 import { precargar, Reverso } from './Carta.tsx';
 import { enviar } from './conexion.ts';
+import { useTemas } from './temas.ts';
 
 export function Lobby({ sala }: { sala: VistaSala }) {
   const { config: c, miembros } = sala;
+  const temas = useTemas();
+  const nombreTema = Array.isArray(temas) && temas.find((t) => t.id === c.tema)?.nombre || c.tema;
   const [copiado, setCopiado] = useState(false);
   const soyAnfitrion = sala.yo === sala.anfitrion;
   const enlace = `${location.origin}/?sala=${sala.codigo}`;
-  useEffect(() => precargar(c.colores), [c]);
+  useEffect(() => precargar(c.tema, c.colores), [c]);
 
   async function compartir() {
     try {
@@ -43,6 +46,7 @@ export function Lobby({ sala }: { sala: VistaSala }) {
           <div>{c.colores.map((k) => <Reverso key={k} color={k} />)}</div>
           <ul>
             <li>{c.cartas} cartas por jugador, {c.barajas} barajas, {rondasDe(c).length} rondas</li>
+            <li>Cartas: {nombreTema}</li>
             <li>{c.bajarsePrimeraVuelta ? 'Se puede' : 'No se puede'} bajar en la primera vuelta</li>
             {c.bloquearDescarteConUna && <li>Con una sola carta no se toma del descarte</li>}
           </ul>

@@ -1,36 +1,8 @@
 // Figuras (J, Q, K) y comodín: retratos originales de fantasía con aspecto de grabado coloreado.
 // Picas = humanos, corazones = elfos, diamantes = enanos, tréboles = medianos.
-export type Palo = 'P' | 'C' | 'D' | 'T';
-export type Letra = 'J' | 'Q' | 'K';
+import { azar, CX, entre, forma, hebras, linea, n1 as n, TINTA } from '../dibujo.ts';
+import type { Letra, Palo, Rnd, Tema } from '../dibujo.ts';
 
-const TINTA = '#241b16';
-const CX = 125;
-const n = (v: number) => +v.toFixed(1);
-
-/** Azar con semilla: la misma carta sale siempre igual. */
-function azar(semilla: number) {
-  return () => {
-    semilla = (semilla + 0x6d2b79f5) | 0;
-    let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-type Rnd = () => number;
-const entre = (r: Rnd, a: number, b: number) => a + (b - a) * r();
-
-/** Muchos trazos finos de varios tonos: pelo, barba, piel de abrigo, sombreado. */
-function hebras(r: Rnd, cuantas: number, tonos: string[], grosor: [number, number], trazo: (r: Rnd, t: number) => number[], opacidad = 1) {
-  const grupos = tonos.flatMap((color) => [0, 1].map((g) => ({ color, ancho: grosor[g], d: '' })));
-  for (let i = 0; i < cuantas; i++) {
-    const p = trazo(r, i / (cuantas - 1)).map(n);
-    grupos[Math.floor(r() * grupos.length)].d += `M${p[0]} ${p[1]}C${p.slice(2).join(' ')}`;
-  }
-  return `<g fill="none" stroke-linecap="round" opacity="${opacidad}">${grupos.map((g) => `<path d="${g.d}" stroke="${g.color}" stroke-width="${g.ancho}"/>`).join('')}</g>`;
-}
-const linea = (d: string, ancho = 1, color = TINTA, op = 1) =>
-  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ''}/>`;
-const forma = (d: string, relleno: string, ancho = 1.1) => `<path d="${d}" fill="${relleno}" stroke="${TINTA}" stroke-width="${ancho}" stroke-linejoin="round"/>`;
 const mancha = (x: number, y: number, rx: number, ry: number, color: string, op: number, f = 'b2') =>
   `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${color}" opacity="${op}" filter="url(#${f})"/>`;
 
@@ -449,7 +421,7 @@ const AMBIENTE: Record<Palo, [string, [string, string]]> = {
   T: ['#fbe9b4', ['#a9bdb4', '#efdcaa']],
 };
 
-export function retrato(letra: Letra, p: Palo) {
+function retrato(letra: Letra, p: Palo) {
   const r = azar('PCDT'.indexOf(p) * 100 + 'JQK'.indexOf(letra) * 10 + 7);
   const [luz, cielo] = AMBIENTE[p];
   const e = p === 'T' ? 1.3 : p === 'D' ? 1.1 : 1.16; // llena el marco
@@ -457,7 +429,7 @@ export function retrato(letra: Letra, p: Palo) {
 }
 
 /** Comodín: una criatura de las cavernas que atesora un cetro de bufón. */
-export function criatura(gema1: string) {
+function criatura(gema1: string) {
   const r = azar(gema1.length * 31 + gema1.charCodeAt(1));
   const piel = '#a9ad93', sombra = '#4f5747', clara = '#d6d8bd';
   let s = fondo('X', r) + mancha(150, 236, 46, 46, '#e9c878', 0.5, 'b6');
@@ -490,3 +462,10 @@ export function criatura(gema1: string) {
   s += forma('M62 214C60 250 66 284 82 304C96 300 112 288 130 270L124 260C110 268 98 276 90 280C82 262 82 240 88 212C84 196 66 200 62 214Z', piel, 1.3) + hebras(r, 26, [TINTA], [0.4, 0.7], (q, t) => { const x = 66 + t * 14, y = 224 + t * 66; return [x, y, x + 3, y + 3, x + 6, y + 3, x + 10, y + 1]; }, 0.5) + mano(256, 1) + linea('M184 270C186 310 184 312 174 306', 14) + linea('M184 270C186 310 184 312 174 306', 11.500, '#878b73') + mano(292, -1);
   return enmarcar(s, '#dfe0b0', ['#2c3331', '#6d7560']);
 }
+
+export const senorDeLosAnillos: Tema = {
+  id: 'senor-de-los-anillos',
+  nombre: 'El señor de los anillos',
+  figura: retrato,
+  comodin: (numero) => criatura(numero === 1 ? '#a3242c' : '#2f6f86'),
+};
