@@ -214,6 +214,31 @@ details ol { list-style: decimal; padding: 8px 0 0 28px; }
 .fantasma .carta { translate: -50% -50%; rotate: 4deg; }
 .vuelo { position: fixed; z-index: 55; left: 0; top: 0; pointer-events: none; }
 
+/* ---------- Stickers ---------- */
+/* flota sobre el lugar de su jugador, sin quitar espacio ni recibir toques */
+.rival, .estado, .miembros li, .resultado li { position: relative; }
+.sticker { --ancho: 116px; position: absolute; z-index: 40; width: var(--ancho); height: var(--ancho); pointer-events: none; }
+.sticker > span { display: block; animation: aparecer .3s cubic-bezier(.3, 1.6, .5, 1); }
+.sticker img { display: block; width: 100%; aspect-ratio: 1; }
+.rival > .sticker { grid-area: auto; top: 50%; left: -8px; margin-top: calc(var(--ancho) / -2); }
+.rival:has(.grupos) > .sticker { top: -8px; margin-top: 0; }
+.estado > .sticker { left: -8px; bottom: 26px; }
+.miembros .sticker, .resultado .sticker { --ancho: 76px; left: 50%; top: 50%; margin: calc(var(--ancho) / -2); }
+@keyframes aparecer { from { opacity: 0; scale: .4; } }
+.boton-stickers { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid currentColor; }
+.boton-stickers:hover { background: #8884; }
+.boton-stickers[aria-disabled='true'] { opacity: .5; cursor: default; }
+.estado > p { flex: 1; }
+.lobby .panel > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dialogo-botones > .boton-stickers { margin-right: auto; }
+.grupo-stickers { display: grid; gap: 6px; }
+.grupo-stickers h3 { margin: 0; font-size: 1rem; }
+.grupo-stickers > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; }
+.grupo-stickers button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 4px 2px 6px; border-radius: 10px; font-size: .85rem; font-weight: 600; line-height: 1.15; text-align: center; }
+.grupo-stickers button:hover { background: var(--panel-borde); }
+.grupo-stickers img { width: 100%; max-width: 88px; height: auto; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ---------- Diálogos ---------- */
 dialog { border: 0; padding: 0 !important; width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
 dialog::backdrop { background: #0a2024b8; }
@@ -259,6 +284,9 @@ tfoot { border-top: 2px solid currentColor; font-weight: 800; }
   .mano-rival .carta + .carta { margin-left: -20px; }
   .centro { gap: 18px; padding-bottom: 12px; }
   .relato { width: auto; flex: 0 1 140px; font-size: .85rem; }
+  /* con la foto pequeña, va a la derecha para no tapar el nombre */
+  .rival > .sticker { --ancho: 92px; left: auto; right: -4px; }
+  .estado > .sticker { --ancho: 92px; }
   .mi-lado { padding-inline: 10px; gap: 8px; }
   .estado { font-size: .98rem; }
   .huecos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }

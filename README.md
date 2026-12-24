@@ -15,8 +15,9 @@ Abre http://localhost:5173. Para probar con dos jugadores en el mismo equipo usa
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm test` | Reglas, partidas simuladas, servidor WebSocket, temas, cuentas, perfil y SQL |
+| `npm test` | Reglas, partidas simuladas, servidor WebSocket, temas, stickers, cuentas, perfil y SQL |
 | `npm run cartas` | Vuelve a dibujar los temas incluidos en `public/temas` y los reversos en `public/reversos` |
+| `npm run stickers` | Vuelve a dibujar los stickers en `public/stickers`. Necesita `rsvg-convert` y `ffmpeg` |
 | `npm run build` y `npm start` | Compila la web y la sirve junto con el juego |
 
 ## Temas de cartas
@@ -39,6 +40,16 @@ public/temas/mi-tema/
 - Con `npm run dev`, recarga la página para verlo. En producción, vuelve a compilar y reinicia el servidor.
 
 `npm run cartas` no toca los temas agregados a mano.
+
+## Stickers
+
+En una sala se pueden enviar stickers animados en cualquier momento, uno cada 2 segundos por jugador. Para agregar uno:
+
+1. Dibújalo en `scripts/stickers.ts`: una función que recibe `t`, de 0 a 1, y termina donde empieza.
+2. Súmalo a la lista de `shared/stickers.ts`, con el mismo identificador.
+3. Ejecuta `npm run stickers`, que escribe un GIF y una imagen fija para quien pide reducir el movimiento. Cada GIF puede pesar hasta 120 KB.
+
+Los archivos ya vienen en el repositorio: `rsvg-convert` y `ffmpeg` no hacen falta para jugar ni para publicar.
 
 ## Supabase
 
@@ -103,6 +114,7 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 - `server/`: WebSocket, salas y acceso a Supabase
 - `src/`: interfaz
 - `public/temas/`: un diseño de cartas por carpeta
+- `public/stickers/`, `scripts/generar-stickers.ts` y `scripts/stickers.ts`: stickers animados y el código que los dibuja
 - `scripts/generar-cartas.ts`, `scripts/dibujo.ts` y `scripts/temas/`: dibujan en SVG los temas incluidos (ilustraciones originales)
 - `supabase/`: migraciones y `config.toml`
 - `openspec/`: specs de lo que hace el juego hoy y cambios propuestos

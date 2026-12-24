@@ -1,8 +1,10 @@
 // Conexión WebSocket con el servidor: identidad del jugador, reconexión y estado de la sala.
 import { useSyncExternalStore } from 'react';
+import { nombreSticker, PAUSA_STICKER } from '../shared/stickers.ts';
 import { CIERRE } from '../shared/tipos.ts';
 import type { MensajeCliente, MensajeServidor, Perfil, VistaSala } from '../shared/tipos.ts';
 import { haySesion, ingresoFallido, irAGoogle, olvidarCuenta, pedirConfig, sesionGuardada, tokenVigente } from './cuenta.ts';
+import { rutaSticker } from './rutas.ts';
 
 interface Estado {
   red: 'inactiva' | 'conectando' | 'lista' | 'reemplazada';
@@ -17,6 +19,10 @@ interface Estado {
   herencia: { nombre: string; partidas: number } | null;
   sala: VistaSala | null;
   error: { mensaje: string; n: number } | null;
+  /** el sticker que se está viendo de cada jugador */
+  stickers: Record<string, { id: string; n: number }>;
+  /** recién envió un sticker y debe esperar para enviar otro */
+  pausaSticker: boolean;
 }
 
 const CLAVE = 'carioca.invitado';
@@ -30,7 +36,7 @@ function leer(): Guardado | null {
   }
 }
 
-let estado: Estado = { red: 'inactiva', id: '', nombre: leer()?.nombre ?? '', foto: null, porConfirmar: false, cuenta: 'no', herencia: null, sala: null, error: null };
+let estado: Estado = { red: 'inactiva', id: '', nombre: leer()?.nombre ?? '', foto: null, porConfirmar: false, cuenta: 'no', herencia: null, sala: null, error: null, stickers: {}, pausaSticker: false };
 const oyentes = new Set<() => void>();
 const cambiar = (c: Partial<Estado>) => {
   estado = { ...estado, ...c };
@@ -87,7 +93,9 @@ function abrir(pedido: Pedido) {
       if (pendiente && !m.porConfirmar) actual.send(JSON.stringify(pendiente));
       pendiente = null;
     } else if (m.t === 'sala') {
-      cambiar({ sala: m.sala });
+      cambiar({ sala: m.sala, ...(!m.sala && { stickers: {} }) });
+    } else if (m.t === 'sticker') {
+      mostrarSticker(m.jugador, m.sticker);
     } else if (m.t === 'heredar') {
       cambiar({ herencia: { nombre: m.nombre, partidas: m.partidas } });
     } else {
@@ -112,6 +120,34 @@ export const ocultarError = () => cambiar({ error: null });
 export function enviar(m: MensajeCliente) {
   if (estado.red === 'lista' && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
   else mostrarError('Sin conexión. Reintentando…');
+}
+
+// ---------- Stickers ----------
+const DURACION_STICKER = 3500;
+let numSticker = 0;
+
+function mostrarSticker(jugador: string, id: string) {
+  if (!nombreSticker(id)) return;
+  const n = ++numSticker;
+  const img = new Image();
+  // el tiempo corre desde que se puede ver; si no carga, igual se anuncia
+  img.onload = img.onerror = () => {
+    if (!estado.sala || (estado.stickers[jugador]?.n ?? 0) > n) return;
+    cambiar({ stickers: { ...estado.stickers, [jugador]: { id, n } } });
+    setTimeout(() => {
+      if (estado.stickers[jugador]?.n !== n) return;
+      const { [jugador]: _, ...resto } = estado.stickers;
+      cambiar({ stickers: resto });
+    }, DURACION_STICKER);
+  };
+  img.src = rutaSticker(id);
+}
+
+export function enviarSticker(sticker: string) {
+  enviar({ t: 'sticker', sticker });
+  cambiar({ pausaSticker: true });
+  // un poco más que el servidor, por si este mensaje tardó más que el siguiente
+  setTimeout(() => cambiar({ pausaSticker: false }), PAUSA_STICKER + 200);
 }
 
 /** Crea o se une a una sala usando este nombre, conectándose antes si hace falta. */

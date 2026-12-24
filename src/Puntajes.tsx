@@ -4,6 +4,7 @@ import { Avatar } from './Avatar.tsx';
 import { ImagenCarta } from './Carta.tsx';
 import { enviar } from './conexion.ts';
 import { Dialogo } from './Mesa.tsx';
+import { BotonStickers, Sticker } from './Stickers.tsx';
 
 export function Puntajes({ juego, yo, cerrar }: { juego: VistaJuego; yo: string; cerrar: () => void }) {
   return (
@@ -62,10 +63,12 @@ export function Resumen({ sala, juego }: { sala: VistaSala; juego: VistaJuego })
                   : <small>Sin cartas en la mano: +0</small>}
               </div>
             )}
+            <Sticker jugador={j.id} nombre={j.id === yo ? 'Tú' : j.nombre} />
           </li>
         ))}
       </ul>
       <div className="dialogo-botones">
+        <BotonStickers />
         {fin && <button className="boton" onClick={() => { history.replaceState(null, '', '/'); enviar({ t: 'salir' }); }}>Salir</button>}
         {soyAnfitrion
           ? <button className="boton principal" onClick={() => enviar({ t: fin ? 'revancha' : 'siguiente' })}>

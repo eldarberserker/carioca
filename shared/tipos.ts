@@ -148,6 +148,7 @@ export type MensajeCliente =
   | { t: 'agregar'; carta: string; grupo: string; lado: Lado }
   | { t: 'descartar'; carta: string }
   | { t: 'ordenar'; mano: string[] }
+  | { t: 'sticker'; sticker: string }
   | { t: 'siguiente' }
   | { t: 'revancha' };
 
@@ -156,6 +157,8 @@ export type MensajeServidor =
   | { t: 'sesion'; id: string; token?: string; nombre: string; foto: string | null; porConfirmar: boolean }
   | { t: 'heredar'; nombre: string; partidas: number }
   | { t: 'sala'; sala: VistaSala | null }
+  /** aparte de la sala: no es una jugada ni se guarda */
+  | { t: 'sticker'; jugador: string; sticker: string }
   | { t: 'error'; mensaje: string };
 
 /** Códigos con que el servidor cierra la conexión. */
