@@ -71,6 +71,27 @@ test('agregar a grupos', () => {
   assert.deepEqual(ladosPosibles(conComodin, cartas('D5')[0]), ['fin']);
 });
 
+test('una escala completa (13 cartas) no acepta más', () => {
+  const p = nueva();
+  const j = p.jugadores[0];
+  // Parte de A a 4 y crece por el final hasta la K; la otra da la vuelta y crece por el inicio.
+  for (const [base, resto, lado] of [
+    ['P1 P2 P3 P4', 'P5 P6 P7 P8 P9 P10 P11 P12 P13', 'fin'],
+    ['P12 P13 P1 P2', 'P11 P10 P9 P8 P7 P6 P5 P4 P3', 'inicio'],
+  ] as const) {
+    p.grupos = [{ ...armarGrupo('E', cartas(base))!, id: 'g', dueno: 'j0' }];
+    Object.assign(j, { bajado: true, turnoBajada: -1, mano: cartas(`${resto} P1 P2 P12 P13 X`) });
+    p.fase = 'jugar';
+    for (const c of j.mano.slice(0, 9)) agregar(p, 'j0', c.id, 'g', lado, nada);
+    assert.equal(new Set(p.grupos[0].cartas.map((c) => c.valor)).size, 13);
+    for (const c of j.mano) {
+      assert.deepEqual(ladosPosibles(p.grupos[0], c), []);
+      for (const l of ['inicio', 'fin'] as const) assert.throws(() => agregar(p, 'j0', c.id, 'g', l, nada), /no calza/);
+    }
+    assert.equal(p.grupos[0].cartas.length, 13);
+  }
+});
+
 test('puntos', () => {
   assert.deepEqual(cartas('X P1 P2 P9 P10 P11 P12 P13').map(puntosDe), [30, 20, 2, 9, 10, 10, 10, 10]);
 });

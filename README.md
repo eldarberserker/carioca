@@ -85,6 +85,7 @@ Las partidas en curso viven en la memoria de un solo proceso: no uses varias ré
 ## Reglas implementadas
 
 - Trío: 3 cartas del mismo número. Escala: 4 cartas seguidas de la misma pinta, y puede dar la vuelta (Q, K, A, 2). Escala real: A a K de la misma pinta.
+- Una escala en la mesa llega como máximo a 13 cartas, una de cada número. Cuando está completa no acepta más cartas, ni siquiera un comodín: después de A, 2 … Q, K no puede ir otro A.
 - Máximo un comodín por grupo, también al agregar cartas. Un comodín puesto en la mesa no se puede recuperar.
 - Hay 2 comodines por baraja (54 cartas).
 - Al bajarse se ponen exactamente las cartas de la figura. Se agregan cartas a los grupos propios o ajenos desde el turno siguiente.
