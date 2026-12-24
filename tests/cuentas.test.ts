@@ -22,7 +22,7 @@ const b64 = (x: unknown) => Buffer.from(JSON.stringify(x)).toString('base64url')
 function firmar(datos: Record<string, unknown> = {}) {
   const cuerpo = `${b64({ alg: 'ES256', kid: 'k1', typ: 'JWT' })}.${b64({
     sub: CUENTA, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 600,
-    app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { full_name: 'Ana Pérez' }, ...datos,
+    app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { full_name: 'Ana Pérez', avatar_url: 'https://lh3.googleusercontent.com/a/x=s96-c' }, ...datos,
   })}`;
   return `${cuerpo}.${sign('sha256', Buffer.from(cuerpo), { key: privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
@@ -47,7 +47,7 @@ const validador = (donde = url) => crearValidador(createClient(donde, 'publica',
 
 test('sesión: acepta la de Google y rechaza las demás', async () => {
   const validar = validador();
-  assert.deepEqual(await validar(firmar()), { id: CUENTA, nombre: 'Ana Pérez' });
+  assert.deepEqual(await validar(firmar()), { id: CUENTA, nombre: 'Ana Pérez', foto: 'https://lh3.googleusercontent.com/a/x=s96-c' });
   const [c, , f] = firmar().split('.');
   const malas = {
     vencida: firmar({ exp: 1000 }),
@@ -85,7 +85,7 @@ function escenario() {
   const hashes = new Map<string, string | null>();
   const ctx: Contexto = {
     datos,
-    validar: async (t) => ({ id: t, nombre: '  Ana María\nPérez de la Fuente ' }), // el token es el id de la cuenta
+    validar: async (t) => ({ id: t, nombre: '  Ana María\nPérez de la Fuente ', foto: null }), // el token es el id de la cuenta
     hashEnMemoria: (id) => hashes.get(id),
     estaEnSala: (id) => enSala.has(id),
     olvidarClave: (id) => void (hashes.has(id) && hashes.set(id, null)),

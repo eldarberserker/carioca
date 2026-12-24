@@ -11,8 +11,10 @@ import { CIERRE } from '../shared/tipos.ts';
 import type { FilaRanking, MensajeCliente, MensajeServidor } from '../shared/tipos.ts';
 import { configCuentas, crearValidador, SesionNoValida } from './cuentas.ts';
 import { abrirDatos } from './datos.ts';
+import { atenderPerfil } from './perfil.ts';
 import { identificar } from './identidad.ts';
 import type { Contexto } from './identidad.ts';
+import type { ContextoPerfil } from './perfil.ts';
 import { Salas } from './salas.ts';
 import type { Sesion } from './salas.ts';
 
@@ -34,6 +36,7 @@ const http = createServer(async (req, res) => {
     res.end(JSON.stringify(cuerpo));
   };
   if (ruta === '/api/salud') return json(200, { ok: true });
+  if (ruta === '/api/perfil' || ruta.startsWith('/api/perfil/')) return atenderPerfil(req, res, ruta, contextoPerfil);
   if (ruta === '/api/config') return json(200, { cuentas });
   if (ruta === '/api/ranking') {
     try {
@@ -58,6 +61,16 @@ const contexto: Contexto = {
   olvidarClave(id) {
     const s = sesiones.get(id);
     if (s) s.tokenHash = null;
+  },
+};
+const contextoPerfil: ContextoPerfil = {
+  datos,
+  validar: contexto.validar,
+  estaEnSala: contexto.estaEnSala,
+  alCambiar(j) {
+    cache = null; // el ranking podría apuntar a una foto ya borrada
+    const s = sesiones.get(j.id);
+    if (s) Object.assign(s, { nombre: j.nombre, foto: datos.urlFoto(j.foto), porConfirmar: !j.perfil_confirmado });
   },
 };
 
@@ -100,18 +113,18 @@ wss.on('connection', (ws) => {
           const quien = await identificar(m, contexto);
           if (ws.readyState !== ws.OPEN) return;
           if ('preguntar' in quien) return enviar({ t: 'heredar', ...quien.preguntar });
-          const { id, token, nombre, tokenHash } = quien;
+          const { id, token, nombre, tokenHash, foto, porConfirmar } = quien;
           const s = sesiones.get(id) ?? { id, nombre, tokenHash, enviar: null, ws: null };
           // una cuenta heredó a este invitado mientras se identificaba
           if (tokenHash && !s.tokenHash) throw new ErrorJuego('Este invitado ahora pertenece a una cuenta.');
           const anterior = s.ws;
-          s.nombre = nombre;
+          Object.assign(s, { nombre, foto, porConfirmar });
           s.ws = ws;
           s.enviar = enviar;
           sesiones.set(id, s);
           sesion = s;
           anterior?.close(CIERRE.reemplazada, 'Abierto en otro lugar');
-          enviar({ t: 'sesion', id, token, nombre });
+          enviar({ t: 'sesion', id, token, nombre, foto, porConfirmar });
           salas.conectar(s);
         } catch (e) {
           // con una cuenta, la web distingue entre volver a entrar y reintentar

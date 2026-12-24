@@ -117,7 +117,7 @@ export interface VistaSala {
   yo: string;
   config: Config;
   maximo: number;
-  miembros: { id: string; nombre: string; conectado: boolean; bot: boolean }[];
+  miembros: { id: string; nombre: string; conectado: boolean; bot: boolean; foto: string | null }[];
   juego: VistaJuego | null;
   eventos: Evento[];
 }
@@ -141,8 +141,8 @@ export type MensajeCliente =
   | { t: 'revancha' };
 
 export type MensajeServidor =
-  /** token: solo para invitados */
-  | { t: 'sesion'; id: string; token?: string; nombre: string }
+  /** token: solo para invitados. porConfirmar: la cuenta debe confirmar su perfil antes de jugar */
+  | { t: 'sesion'; id: string; token?: string; nombre: string; foto: string | null; porConfirmar: boolean }
   | { t: 'heredar'; nombre: string; partidas: number }
   | { t: 'sala'; sala: VistaSala | null }
   | { t: 'error'; mensaje: string };
@@ -156,9 +156,23 @@ export interface ConfigCuentas {
   clave: string;
 }
 
+/** Peso máximo de una foto que acepta el servidor, en bytes. */
+export const FOTO_MAXIMA = 200 * 1024;
+
+export interface Perfil {
+  nombre: string;
+  foto: string | null;
+  porConfirmar: boolean;
+  /** foto propuesta, solo mientras falta confirmar */
+  fotoDeGoogle: string | null;
+  /** algo no salió bien, aunque el perfil se guardó */
+  aviso?: string;
+}
+
 export interface FilaRanking {
   jugador_id: string;
   nombre: string;
+  foto: string | null;
   ganadas: number;
   jugadas: number;
 }

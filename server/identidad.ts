@@ -4,7 +4,7 @@ import { ErrorJuego } from '../shared/partida.ts';
 import type { MensajeCliente } from '../shared/tipos.ts';
 import { SesionNoValida } from './cuentas.ts';
 import type { Validador } from './cuentas.ts';
-import type { Datos } from './datos.ts';
+import type { Datos, JugadorGuardado } from './datos.ts';
 
 type Hola = Extract<MensajeCliente, { t: 'hola' }>;
 
@@ -15,6 +15,9 @@ export interface Identidad {
   tokenHash: string | null;
   /** la clave del invitado, para que la guarde su navegador */
   token?: string;
+  foto: string | null;
+  /** la cuenta todavía no confirma su nombre y su foto */
+  porConfirmar: boolean;
 }
 /** La cuenta es nueva y el navegador tiene un invitado con partidas: hay que preguntar. */
 export interface Pregunta {
@@ -34,9 +37,10 @@ export interface Contexto {
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const INVITADO = { foto: null, porConfirmar: false };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-const limpiarNombre = (n: unknown) =>
+export const limpiarNombre = (n: unknown) =>
   [...String(n ?? '').replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 20).join('').trim();
 
 function exigirNombre(n: unknown) {
@@ -56,13 +60,13 @@ async function comoInvitado(m: Hola, { datos, hashEnMemoria }: Contexto): Promis
     const previo = enMemoria === undefined ? (await datos.buscarJugador(m.id))?.token_hash : enMemoria;
     if (previo && iguales(previo, hash(m.token))) {
       await datos.guardarInvitado({ id: m.id, nombre, token_hash: previo });
-      return { id: m.id, nombre, token: m.token, tokenHash: previo };
+      return { id: m.id, nombre, token: m.token, tokenHash: previo, ...INVITADO };
     }
   }
   const id: string = randomUUID();
   const token = randomBytes(32).toString('base64url');
   await datos.guardarInvitado({ id, nombre, token_hash: hash(token) });
-  return { id, nombre, token, tokenHash: hash(token) };
+  return { id, nombre, token, tokenHash: hash(token), ...INVITADO };
 }
 
 async function comoCuenta(m: Hola, ctx: Contexto): Promise<Identidad | Pregunta> {
@@ -89,17 +93,17 @@ async function comoCuenta(m: Hola, ctx: Contexto): Promise<Identidad | Pregunta>
   }
 
   const nuevo = { id: randomUUID() as string, nombre: pedido ?? (limpiarNombre(cuenta.nombre) || 'Jugador'), usuario_id: cuenta.id };
-  if (await datos.crearConCuenta(nuevo)) return { id: nuevo.id, nombre: nuevo.nombre, tokenHash: null };
+  if (await datos.crearConCuenta(nuevo)) return { id: nuevo.id, nombre: nuevo.nombre, tokenHash: null, foto: null, porConfirmar: true };
   // la misma cuenta entró al mismo tiempo desde otro lugar
   const creado = await datos.buscarPorCuenta(cuenta.id);
   if (!creado) throw new Error('No se pudo crear el jugador de la cuenta');
   return conNombre(creado, pedido, datos);
 }
 
-async function conNombre(j: { id: string; nombre: string }, pedido: string | null, datos: Datos): Promise<Identidad> {
+async function conNombre(j: Pick<JugadorGuardado, 'id' | 'nombre' | 'foto' | 'perfil_confirmado'>, pedido: string | null, datos: Datos): Promise<Identidad> {
   const nombre = pedido ?? j.nombre;
   await datos.marcarVisita(j.id, nombre);
-  return { id: j.id, nombre, tokenHash: null };
+  return { id: j.id, nombre, tokenHash: null, foto: datos.urlFoto(j.foto), porConfirmar: !j.perfil_confirmado };
 }
 
 /** El invitado que presenta el navegador, solo si su clave es correcta y no pertenece a otra cuenta. */
@@ -107,5 +111,5 @@ async function buscarInvitado(m: Hola, datos: Datos) {
   if (typeof m.id !== 'string' || typeof m.token !== 'string' || !UUID.test(m.id)) return null;
   const j = await datos.buscarJugador(m.id);
   if (!j?.token_hash || j.usuario_id || !iguales(j.token_hash, hash(m.token))) return null;
-  return { id: j.id, nombre: j.nombre, token_hash: j.token_hash };
+  return { ...j, token_hash: j.token_hash };
 }

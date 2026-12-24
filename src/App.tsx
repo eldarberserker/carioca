@@ -3,9 +3,10 @@ import { ocultarError, reconectar, responderHerencia, useConexion } from './cone
 import { Inicio } from './Inicio.tsx';
 import { Lobby } from './Lobby.tsx';
 import { Dialogo, Mesa } from './Mesa.tsx';
+import { Perfil } from './Perfil.tsx';
 
 export function App() {
-  const { red, sala, error, herencia } = useConexion();
+  const { red, sala, error, herencia, porConfirmar } = useConexion();
   const codigo = sala?.codigo;
 
   // El código queda en la dirección para poder compartirla.
@@ -29,7 +30,7 @@ export function App() {
   }
   return (
     <>
-      {sala?.juego ? <Mesa sala={sala} juego={sala.juego} /> : sala ? <Lobby sala={sala} /> : <Inicio />}
+      {sala?.juego ? <Mesa sala={sala} juego={sala.juego} /> : sala ? <Lobby sala={sala} /> : porConfirmar ? <Perfil volver={() => {}} /> : <Inicio />}
       {sala && red === 'conectando' && <p className="cinta" role="status">Se perdió la conexión. Reintentando…</p>}
       {herencia && (
         <Dialogo>

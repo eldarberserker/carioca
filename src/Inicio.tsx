@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { FilaRanking } from '../shared/tipos.ts';
+import { Avatar } from './Avatar.tsx';
 import { cerrarSesion, entrar, entrarConGoogle, mostrarError, useConexion } from './conexion.ts';
 import { Crear } from './Crear.tsx';
+import { Perfil } from './Perfil.tsx';
 
 export function Inicio() {
-  const { nombre: guardado, red, cuenta } = useConexion();
+  const { id, nombre: guardado, foto, red, cuenta } = useConexion();
   const [nombre, setNombre] = useState(guardado);
   useEffect(() => setNombre(guardado), [guardado]); // el de la cuenta llega después
   const [codigo, setCodigo] = useState(() => new URLSearchParams(location.search).get('sala')?.toUpperCase() ?? '');
   const [creando, setCreando] = useState(false);
+  const [enPerfil, setEnPerfil] = useState(false);
+  const conCuenta = cuenta === 'activa';
   const listo = nombre.trim();
 
   function conNombre(f: () => void) {
@@ -22,6 +26,7 @@ export function Inicio() {
     conNombre(() => entrar(listo, { t: 'unirse', codigo }));
   }
 
+  if (enPerfil) return <Perfil volver={() => setEnPerfil(false)} />;
   if (creando) return <Crear nombre={listo} volver={() => setCreando(false)} />;
 
   return (
@@ -35,11 +40,19 @@ export function Inicio() {
       </header>
 
       <section className="panel entrada" aria-label="Jugar">
-        <label className="campo">
-          Tu nombre
-          <input id="nombre" value={nombre} maxLength={20} autoComplete="nickname" placeholder="Invitado"
-            onChange={(e) => setNombre(e.target.value)} />
-        </label>
+        {conCuenta ? (
+          <div className="sesion">
+            <Avatar id={id} nombre={guardado} foto={foto} />
+            <b>{guardado || 'Entrando…'}</b>
+            <button className="boton chico" disabled={!guardado} onClick={() => setEnPerfil(true)}>Editar perfil</button>
+          </div>
+        ) : (
+          <label className="campo">
+            Tu nombre
+            <input id="nombre" value={nombre} maxLength={20} autoComplete="nickname" placeholder="Invitado"
+              onChange={(e) => setNombre(e.target.value)} />
+          </label>
+        )}
         <form className="unirse" onSubmit={unirse}>
           <label className="campo">
             Código de la partida
@@ -48,8 +61,8 @@ export function Inicio() {
           </label>
           <button className={`boton ${codigo ? 'principal' : ''}`} disabled={codigo.length !== 5 || red === 'conectando'}>Unirme</button>
         </form>
-        <button className={`boton ancho ${codigo ? '' : 'principal'}`} onClick={() => conNombre(() => setCreando(true))}>Crear partida</button>
-        {cuenta === 'activa' ? (
+        <button className={`boton ancho ${codigo ? '' : 'principal'}`} disabled={conCuenta && !guardado} onClick={() => conNombre(() => setCreando(true))}>Crear partida</button>
+        {conCuenta ? (
           <div className="sesion">
             <p className="nota">Entraste con Google. Tu nombre y tus partidas te siguen en cualquier equipo.</p>
             <button className="boton chico" onClick={cerrarSesion}>Cerrar sesión</button>
@@ -104,7 +117,7 @@ function Ranking() {
               <tbody>
                 {filas.map((f, i) => (
                   <tr key={f.jugador_id}>
-                    <td>{i + 1}</td><th scope="row">{f.nombre}</th><td>{f.ganadas}</td><td>{f.jugadas}</td>
+                    <td>{i + 1}</td><th scope="row"><span className="con-avatar"><Avatar id={f.jugador_id} nombre={f.nombre} foto={f.foto} />{f.nombre}</span></th><td>{f.ganadas}</td><td>{f.jugadas}</td>
                   </tr>
                 ))}
               </tbody>

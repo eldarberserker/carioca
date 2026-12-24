@@ -1,12 +1,16 @@
 // Conexión WebSocket con el servidor: identidad del jugador, reconexión y estado de la sala.
 import { useSyncExternalStore } from 'react';
 import { CIERRE } from '../shared/tipos.ts';
-import type { MensajeCliente, MensajeServidor, VistaSala } from '../shared/tipos.ts';
+import type { MensajeCliente, MensajeServidor, Perfil, VistaSala } from '../shared/tipos.ts';
 import { haySesion, ingresoFallido, irAGoogle, olvidarCuenta, pedirConfig, sesionGuardada, tokenVigente } from './cuenta.ts';
 
 interface Estado {
   red: 'inactiva' | 'conectando' | 'lista' | 'reemplazada';
+  id: string;
   nombre: string;
+  foto: string | null;
+  /** la cuenta debe confirmar su perfil antes de jugar */
+  porConfirmar: boolean;
   /** no: el servidor no la ofrece; disponible: se puede entrar; activa: con sesión de Google */
   cuenta: 'no' | 'disponible' | 'activa';
   /** la cuenta es nueva y este navegador tiene un invitado con partidas */
@@ -26,7 +30,7 @@ function leer(): Guardado | null {
   }
 }
 
-let estado: Estado = { red: 'inactiva', nombre: leer()?.nombre ?? '', cuenta: 'no', herencia: null, sala: null, error: null };
+let estado: Estado = { red: 'inactiva', id: '', nombre: leer()?.nombre ?? '', foto: null, porConfirmar: false, cuenta: 'no', herencia: null, sala: null, error: null };
 const oyentes = new Set<() => void>();
 const cambiar = (c: Partial<Estado>) => {
   estado = { ...estado, ...c };
@@ -79,8 +83,8 @@ function abrir(pedido: Pedido) {
         if (conCuenta) localStorage.removeItem(CLAVE);
         else localStorage.setItem(CLAVE, JSON.stringify({ id: m.id, token: m.token, nombre: m.nombre }));
       } catch { /* sin almacenamiento, la identidad dura lo que dure la pestaña */ }
-      cambiar({ red: 'lista', nombre: m.nombre, herencia: null });
-      if (pendiente) actual.send(JSON.stringify(pendiente));
+      cambiar({ red: 'lista', id: m.id, nombre: m.nombre, foto: m.foto, porConfirmar: m.porConfirmar, herencia: null });
+      if (pendiente && !m.porConfirmar) actual.send(JSON.stringify(pendiente));
       pendiente = null;
     } else if (m.t === 'sala') {
       cambiar({ sala: m.sala });
@@ -134,6 +138,8 @@ export function responderHerencia(heredar: boolean) {
   abrir({ heredar });
 }
 
+export const perfilGuardado = ({ nombre, foto, porConfirmar }: Perfil) => cambiar({ nombre, foto, porConfirmar });
+
 export async function cerrarSesion() {
   cortar();
   cambiar({ red: 'conectando' });
@@ -144,7 +150,7 @@ export async function cerrarSesion() {
 async function sesionTerminada() {
   cortar();
   pendiente = null;
-  cambiar({ red: 'inactiva', cuenta: 'disponible', nombre: '', sala: null, herencia: null });
+  cambiar({ red: 'inactiva', cuenta: 'disponible', nombre: '', foto: null, porConfirmar: false, sala: null, herencia: null });
   mostrarError(SESION_TERMINADA);
   await olvidarCuenta();
 }

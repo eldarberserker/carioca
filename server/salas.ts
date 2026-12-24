@@ -21,6 +21,9 @@ export interface Sesion {
   nombre: string;
   enviar: ((m: MensajeServidor) => void) | null;
   bot?: boolean;
+  foto?: string | null;
+  /** cuenta que aún no confirma su perfil: no puede entrar a una sala */
+  porConfirmar?: boolean;
 }
 
 interface Sala {
@@ -78,6 +81,7 @@ export class Salas {
   }
 
   recibir(s: Sesion, m: Exclude<MensajeCliente, { t: 'hola' }>) {
+    if (s.porConfirmar && (m.t === 'crear' || m.t === 'unirse')) throw new ErrorJuego('Confirma tu perfil antes de jugar.');
     if (m.t === 'crear') return this.crear(s, m.config);
     if (m.t === 'unirse') return this.unirse(s, String(m.codigo ?? ''));
     const sala = this.deJugador.get(s.id);
@@ -223,7 +227,7 @@ export class Salas {
           yo: m.id,
           config: sala.config,
           maximo: maxJugadores(sala.config),
-          miembros: miembros.map((x) => ({ id: x.id, nombre: x.nombre, conectado: !!x.enviar || !!x.bot, bot: !!x.bot })),
+          miembros: miembros.map((x) => ({ id: x.id, nombre: x.nombre, conectado: !!x.enviar || !!x.bot, bot: !!x.bot, foto: x.foto ?? null })),
           juego: sala.partida && motor.vistaDe(sala.partida, m.id),
           eventos: sala.eventos,
         },

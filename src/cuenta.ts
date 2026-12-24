@@ -1,6 +1,6 @@
 // Sesión de la cuenta de Google. La librería de Supabase se descarga solo si hace falta.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ConfigCuentas } from '../shared/tipos.ts';
+import type { ConfigCuentas, Perfil } from '../shared/tipos.ts';
 
 const CLAVE = 'carioca.cuenta';
 const INVITACION = 'carioca.invitacion';
@@ -68,6 +68,21 @@ export async function tokenVigente(): Promise<string | null> {
   if (data.session) return data.session.access_token;
   if (error?.name === 'AuthRetryableFetchError') throw error;
   return null;
+}
+
+/** Consulta o cambia el perfil propio. Si falla, el mensaje del error se puede mostrar. */
+export async function pedirPerfil(metodo: 'GET' | 'PUT' | 'DELETE', ruta: '' | '/foto' = '', cuerpo?: string | Blob): Promise<Perfil> {
+  let r: Response;
+  try {
+    const token = await tokenVigente();
+    if (!token) throw new Error('Sin sesión');
+    r = await fetch(`/api/perfil${ruta}`, { method: metodo, body: cuerpo, headers: { authorization: `Bearer ${token}` } });
+  } catch {
+    throw new Error('Sin conexión. Inténtalo de nuevo.');
+  }
+  const datos = await r.json().catch(() => null);
+  if (!r.ok || !datos) throw new Error(datos?.error ?? 'No se pudo completar. Inténtalo de nuevo.');
+  return datos;
 }
 
 export async function irAGoogle(invitacion: string) {

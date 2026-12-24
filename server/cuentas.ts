@@ -9,6 +9,8 @@ export interface Cuenta {
   id: string;
   /** nombre que informa Google; el usuario puede modificarlo, hay que limpiarlo */
   nombre: string;
+  /** dirección que informa Google; tampoco es confiable */
+  foto: string | null;
 }
 export type Validador = (token: string) => Promise<Cuenta>;
 
@@ -48,6 +50,7 @@ export function crearValidador(auth: Pick<SupabaseClient['auth'], 'getClaims'>):
     if (role !== 'authenticated' || typeof sub !== 'string' || !UUID.test(sub)) throw new SesionNoValida('No es una sesión de usuario');
     // Supabase también admite registrarse con correo; app_metadata no lo puede cambiar el usuario.
     if (!Array.isArray(app?.providers) || !app.providers.includes('google')) throw new SesionNoValida('La cuenta no es de Google');
-    return { id: sub, nombre: String(usuario?.full_name ?? usuario?.name ?? '') };
+    const foto = usuario?.avatar_url ?? usuario?.picture;
+    return { id: sub, nombre: String(usuario?.full_name ?? usuario?.name ?? ''), foto: typeof foto === 'string' ? foto : null };
   };
 }
